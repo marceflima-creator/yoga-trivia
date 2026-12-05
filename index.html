@@ -713,6 +713,63 @@
   .repaso-item .r { font-size: .92rem; color: var(--muted); margin-top: 2px; }
   .repaso-item b.mal { color: var(--peligro); }
   .repaso-item b.bien { color: var(--ok); }
+  /* Jugadores o equipos: cada uno con su color */
+  .eq-1 { --eq: #3d6b8f; --eq-soft: #e4edf4; }
+  .eq-2 { --eq: #8c4a78; --eq-soft: #f3e6ef; }
+  .eq-3 { --eq: #8a6a1f; --eq-soft: #f4ecd9; }
+  .punto { width: 12px; height: 12px; border-radius: 50%; background: var(--eq); flex: 0 0 auto; display: inline-block; }
+  .nombres-equipos { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px; }
+  .equipo-input {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    border: 1.5px solid var(--line);
+    border-radius: 10px;
+    padding: 0 12px;
+    background: #fff;
+    font-weight: 400;
+  }
+  .equipo-input:focus-within { border-color: var(--eq); }
+  .equipo-input input {
+    border: 0;
+    outline: none;
+    font: inherit;
+    padding: 11px 0;
+    flex: 1;
+    min-width: 0;
+    width: 100%;
+    background: transparent;
+    color: var(--ink);
+  }
+  .turno {
+    display: inline-flex;
+    align-self: flex-start;
+    align-items: center;
+    gap: 8px;
+    background: var(--eq-soft);
+    color: var(--eq);
+    font-weight: 700;
+    padding: 6px 14px;
+    border-radius: 999px;
+  }
+  .marcador #j-puntaje { display: inline-flex; gap: 8px; flex-wrap: wrap; }
+  .marca { display: inline-flex; align-items: center; gap: 6px; padding: 2px 10px; border-radius: 999px; }
+  .marca.activo { background: var(--eq-soft); color: var(--eq); }
+  .r-equipos { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; width: 100%; }
+  .r-equipo {
+    border: 2px solid var(--line);
+    border-radius: 12px;
+    padding: 14px 10px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+  }
+  .r-equipo.ganador { border-color: var(--eq); background: var(--eq-soft); }
+  .r-equipo .nombre { font-weight: 700; color: var(--eq); display: flex; align-items: center; gap: 6px; overflow-wrap: anywhere; }
+  .r-equipo .puntos { font-family: Georgia, "Times New Roman", serif; font-size: 2.1rem; line-height: 1.15; }
+  .r-equipo .pct { color: var(--muted); font-size: .9rem; }
+  .repaso-item .quien { font-weight: 700; color: var(--eq); }
   @media (max-width: 819px) {
     #j-ronda .frame { height: min(44vh, 460px); min-height: 240px; }
   }
@@ -721,6 +778,8 @@
     .boton-respuesta { height: 56px; font-size: 1.3rem; }
     .tarjeta-juego { padding: 24px 18px; }
     .marcador { font-size: .85rem; gap: 10px; flex-wrap: nowrap; }
+    .marcador.multi { flex-wrap: wrap; }
+    .nombres-equipos { grid-template-columns: 1fr; }
     .marcador #j-terminar { white-space: nowrap; }
     #j-ronda { gap: 12px; }
     #j-ronda .frame { height: min(38vh, 360px); min-height: 220px; }
@@ -976,15 +1035,35 @@
     <div class="tarjeta-juego" id="j-config">
       <h2>Nueva partida</h2>
       <p class="sub-juego" id="j-disponibles"></p>
-      <label class="campo">
+      <div class="campo">
+        <span id="j-modo-titulo">¿Cuántos juegan?</span>
+        <div class="chips" id="j-modos" role="group" aria-labelledby="j-modo-titulo">
+          <button class="chip" type="button" data-jugadores="1" aria-pressed="true">1 jugador</button>
+          <button class="chip" type="button" data-jugadores="2" aria-pressed="false">2 jugadores o equipos</button>
+        </div>
+      </div>
+      <label class="campo" id="j-campo-uno">
         <span>¿Quién juega?</span>
         <input type="text" id="j-jugador" maxlength="30" placeholder="Nombre (opcional)" autocomplete="off">
       </label>
+      <div class="campo" id="j-campo-dos" hidden>
+        <span>Nombres</span>
+        <div class="nombres-equipos">
+          <label class="equipo-input eq-1">
+            <span class="punto" aria-hidden="true"></span>
+            <input type="text" id="j-equipo-1" maxlength="30" value="Equipo 1" autocomplete="off" aria-label="Nombre del primer jugador o equipo">
+          </label>
+          <label class="equipo-input eq-2">
+            <span class="punto" aria-hidden="true"></span>
+            <input type="text" id="j-equipo-2" maxlength="30" value="Equipo 2" autocomplete="off" aria-label="Nombre del segundo jugador o equipo">
+          </label>
+        </div>
+      </div>
       <div class="campo">
         <span id="j-cantidad-titulo">¿Cuántas posturas?</span>
         <div class="chips" id="j-cantidades" role="group" aria-labelledby="j-cantidad-titulo"></div>
       </div>
-      <p class="sub-juego">En cada postura vas a ver una pregunta. Respondé tocando la opción que te parezca correcta.</p>
+      <p class="sub-juego" id="j-explicacion"></p>
       <button class="primary" type="button" id="j-empezar">Empezar partida</button>
     </div>
 
@@ -1001,6 +1080,7 @@
           <div class="empty error" id="j-vacio" hidden><p id="j-vacio-texto"></p></div>
         </div>
         <section class="panel">
+          <div class="turno" id="j-turno" hidden><span class="punto" aria-hidden="true"></span><span id="j-turno-texto"></span></div>
           <span class="tag" id="j-etiqueta">Pregunta</span>
           <p class="pregunta" id="j-pregunta" aria-live="polite"></p>
           <div class="opciones-juego" id="j-opciones"></div>
@@ -1020,6 +1100,7 @@
       <div class="tarjeta-juego resultado">
         <h2 id="r-titulo"></h2>
         <p class="r-numero" id="r-numero"></p>
+        <div class="r-equipos" id="r-equipos" hidden></div>
         <p class="sub-juego" id="r-detalle"></p>
         <div class="botones-fila">
           <button class="primary" type="button" id="r-otra">Jugar otra partida</button>
@@ -1889,14 +1970,16 @@ $("in-trivia").addEventListener("change", e => {
 });
 
 // ================= Panel de juego =================
-// Hoy: un diseñador arma la trivia y un jugador responde.
-// Pensado para crecer: más de una pregunta por foto y, a futuro, hasta 3 jugadores por turnos.
+// Un diseñador arma la trivia; responden 1 jugador, o 2 jugadores/equipos que se turnan.
+// Pensado para crecer: más de una pregunta por foto y hasta 3 jugadores.
 const AJUSTES_JUEGO = {
   preguntasPorFoto: 1,  // cuántas preguntas se hacen sobre cada foto
   maxJugadores: 3,      // a futuro: varios jugadores que responden por turnos
 };
 const CANTIDADES = [10, 20];   // opciones de "¿Cuántas posturas?" (además de "Todas")
 let cantidadElegida = 10;      // 10, 20 o "todas"
+let jugadoresElegidos = 1;     // 1, o 2 jugadores/equipos que se turnan (hasta AJUSTES_JUEGO.maxJugadores)
+const NOMBRES_POR_DEFECTO = ["Equipo 1", "Equipo 2", "Equipo 3"];
 let partida = null;
 let juegoPantalla = "config";  // "config" | "ronda" | "resultado"
 const jImg = $("j-foto");
@@ -1917,13 +2000,29 @@ function iniciarJuego() {
 }
 
 // ---------- Nueva partida ----------
+// Con varios jugadores, la cantidad de posturas se ajusta para que a todos les toquen las mismas.
+function cantidadPosible(n) {
+  return Math.floor(n / jugadoresElegidos) * jugadoresElegidos;
+}
+function cantidadDePartida() {
+  const max = cantidadPosible(fotosJugables().length);
+  return cantidadElegida === "todas" ? max : Math.min(cantidadElegida, max);
+}
+
 function mostrarConfig() {
   mostrarSubJuego("config");
   const n = fotosJugables().length;
+  const max = cantidadPosible(n);
   $("j-disponibles").textContent = (estado.nombre ? "«" + estado.nombre + "» · " : "") +
-    plural(n, "postura lista", "posturas listas") + " para jugar.";
-  const opciones = CANTIDADES.filter(c => c < n).map(c => ({ valor: c, texto: String(c) }));
-  opciones.push({ valor: "todas", texto: "Todas (" + n + ")" });
+    plural(n, "postura lista", "posturas listas") + " para jugar." +
+    (n > 0 && max === 0 ? " Para jugar de a dos hacen falta al menos 2." : "");
+  $("j-modos").querySelectorAll(".chip").forEach(c =>
+    c.setAttribute("aria-pressed", String(Number(c.dataset.jugadores) === jugadoresElegidos)));
+  $("j-campo-uno").hidden = jugadoresElegidos !== 1;
+  $("j-campo-dos").hidden = jugadoresElegidos === 1;
+
+  const opciones = CANTIDADES.filter(c => c < max).map(c => ({ valor: c, texto: String(c) }));
+  opciones.push({ valor: "todas", texto: "Todas (" + max + ")" });
   if (!opciones.some(o => o.valor === cantidadElegida)) cantidadElegida = opciones[0].valor;
   $("j-cantidades").replaceChildren(...opciones.map(o => {
     const b = crear("button", "chip", o.texto);
@@ -1932,20 +2031,54 @@ function mostrarConfig() {
     b.setAttribute("aria-pressed", String(o.valor === cantidadElegida));
     return b;
   }));
-  $("j-empezar").disabled = n === 0;
+  $("j-empezar").disabled = max === 0;
+  actualizarExplicacion();
 }
+
+function actualizarExplicacion() {
+  const cant = cantidadDePartida();
+  $("j-explicacion").textContent = jugadoresElegidos === 1
+    ? "En cada postura vas a ver una pregunta. Respondé tocando la opción que te parezca correcta."
+    : "Se turnan: cada uno responde una postura por vez. Con " + plural(cant, "postura", "posturas") +
+      (cant / jugadoresElegidos === 1 ? ", le toca 1" : ", le tocan " + (cant / jugadoresElegidos)) +
+      " a cada uno. Gana quien acierte más.";
+}
+
+$("j-modos").addEventListener("click", e => {
+  const b = e.target.closest(".chip");
+  if (!b) return;
+  jugadoresElegidos = Number(b.dataset.jugadores);
+  mostrarConfig();
+});
 
 $("j-cantidades").addEventListener("click", e => {
   const b = e.target.closest(".chip");
   if (!b) return;
   cantidadElegida = b.dataset.valor === "todas" ? "todas" : Number(b.dataset.valor);
   $("j-cantidades").querySelectorAll(".chip").forEach(c => c.setAttribute("aria-pressed", String(c === b)));
+  actualizarExplicacion();
 });
+
+// Al tocar un nombre de equipo se selecciona entero, así se escribe encima directamente.
+["j-equipo-1", "j-equipo-2"].forEach(id => $(id).addEventListener("focus", e => e.target.select()));
+
+// Nombres de quienes juegan. Si un nombre de equipo queda vacío, vuelve a "Equipo N".
+function nombresJugadores() {
+  if (jugadoresElegidos === 1) return [$("j-jugador").value.trim()];
+  const usados = new Set();
+  return Array.from({ length: jugadoresElegidos }, (_, i) => {
+    const campo = $("j-equipo-" + (i + 1));
+    let nombre = (campo && campo.value.trim()) || NOMBRES_POR_DEFECTO[i];
+    if (usados.has(nombre.toLowerCase())) nombre += " (" + (i + 1) + ")";
+    usados.add(nombre.toLowerCase());
+    return nombre;
+  });
+}
 
 function empezarPartida() {
   const disponibles = fotosJugables();
-  if (!disponibles.length) return;
-  const cantidad = cantidadElegida === "todas" ? disponibles.length : Math.min(cantidadElegida, disponibles.length);
+  const cantidad = cantidadDePartida();
+  if (!cantidad) return;
   // Cada ronda es una foto con su lista de preguntas (hoy, una sola), elegidas al azar
   // entre las que el creador respondió para esa foto.
   const rondas = mezclar(disponibles.slice()).slice(0, cantidad).map(foto => ({
@@ -1953,8 +2086,8 @@ function empezarPartida() {
     preguntas: mezclar(PREGUNTAS.filter(p => foto.respuestas[p.clave])).slice(0, AJUSTES_JUEGO.preguntasPorFoto),
   }));
   partida = {
-    jugadores: [{ nombre: $("j-jugador").value.trim(), aciertos: 0, respondidas: 0 }],
-    turno: 0,          // jugador que responde ahora (hoy siempre el único)
+    jugadores: nombresJugadores().map(nombre => ({ nombre, aciertos: 0, respondidas: 0 })),
+    turno: 0,          // jugador que responde ahora; con varios, se turnan una postura cada uno
     rondas,
     iRonda: 0,
     iPregunta: 0,
@@ -1992,6 +2125,15 @@ function mostrarPreguntaJuego() {
   const p = preguntaActual();
   partida.respondida = false;
   window.scrollTo(0, 0);
+  // Turnos: cada jugador/equipo responde todas las preguntas de "su" postura.
+  partida.turno = partida.iRonda % partida.jugadores.length;
+  const multi = partida.jugadores.length > 1;
+  const turno = $("j-turno");
+  turno.hidden = !multi;
+  if (multi) {
+    turno.className = "turno eq-" + (partida.turno + 1);
+    $("j-turno-texto").textContent = "Turno de " + partida.jugadores[partida.turno].nombre;
+  }
   if (partida.iPregunta === 0) {
     cargarFotoJuego(ronda.foto);
     if (hayMasRondas()) new Image().src = urlDe(partida.rondas[partida.iRonda + 1].foto);
@@ -2022,10 +2164,22 @@ function mostrarPreguntaJuego() {
 }
 
 function actualizarPuntaje() {
-  // Con un jugador: "3 aciertos de 4". Con varios (a futuro) se listan todos.
-  $("j-puntaje").textContent = partida.jugadores.map(j =>
-    (j.nombre ? j.nombre + ": " : "") + plural(j.aciertos, "acierto", "aciertos") + " de " + j.respondidas
-  ).join(" · ");
+  const marcador = $("j-puntaje");
+  const multi = partida.jugadores.length > 1;
+  marcador.parentElement.classList.toggle("multi", multi);
+  if (!multi) {
+    // Un jugador: "Marce: 3 aciertos de 4".
+    const j = partida.jugadores[0];
+    marcador.textContent = (j.nombre ? j.nombre + ": " : "") + plural(j.aciertos, "acierto", "aciertos") + " de " + j.respondidas;
+    return;
+  }
+  // Varios: los aciertos de cada uno, resaltando a quién le toca.
+  marcador.replaceChildren(...partida.jugadores.map((j, i) => {
+    const s = crear("span", "marca eq-" + (i + 1) + (i === partida.turno ? " activo" : ""));
+    s.append(crear("span", "punto"), j.nombre + ": " + j.aciertos);
+    s.title = plural(j.aciertos, "acierto", "aciertos") + " de " + j.respondidas;
+    return s;
+  }));
 }
 
 // Un solo intento: se marca la elegida y se muestra la correcta.
@@ -2046,13 +2200,17 @@ function responder(valor) {
     if (b.dataset.valor === correcta) b.classList.add("correcta");
     else if (b.dataset.valor === valor) b.classList.add("mal");
   });
+  const multi = partida.jugadores.length > 1;
   const fb = $("j-feedback");
   fb.className = "feedback " + (acierto ? "bien" : "mal");
   fb.textContent = acierto
-    ? "¡Correcto! Es la " + correcta + "."
+    ? (multi ? "¡Correcto, " + jugador.nombre + "! Es la " + correcta + "." : "¡Correcto! Es la " + correcta + ".")
     : "No era la " + valor + ". La respuesta correcta es la " + correcta + ".";
   const sig = $("j-siguiente");
-  sig.textContent = hayMasPreguntas() ? "Siguiente pregunta" : hayMasRondas() ? "Siguiente postura" : "Ver resultado";
+  const proximo = partida.jugadores[(partida.iRonda + 1) % partida.jugadores.length];
+  sig.textContent = hayMasPreguntas() ? "Siguiente pregunta"
+    : hayMasRondas() ? (multi ? "Siguiente: turno de " + proximo.nombre : "Siguiente postura")
+    : "Ver resultado";
   sig.hidden = false;
   actualizarPuntaje();
   // En pantallas chicas, baja hasta el botón para seguir.
@@ -2066,8 +2224,6 @@ $("j-opciones").addEventListener("click", e => {
 
 function siguienteJuego() {
   if (!partida || !partida.respondida) return;
-  // A futuro, con varios jugadores, acá pasa el turno al siguiente.
-  partida.turno = (partida.turno + 1) % partida.jugadores.length;
   if (hayMasPreguntas()) partida.iPregunta++;
   else if (hayMasRondas()) { partida.iRonda++; partida.iPregunta = 0; }
   else return mostrarResultado();
@@ -2103,6 +2259,40 @@ $("j-menu").addEventListener("click", async () => {
 // ---------- Resultado ----------
 function mostrarResultado() {
   mostrarSubJuego("resultado");
+  if (partida.jugadores.length > 1) mostrarResultadoVarios();
+  else mostrarResultadoUno();
+  mostrarRepaso();
+}
+
+// Varios jugadores/equipos: quién ganó y el marcador de cada uno.
+function mostrarResultadoVarios() {
+  const jugadores = partida.jugadores;
+  const respondidas = jugadores.reduce((s, j) => s + j.respondidas, 0);
+  const max = Math.max(...jugadores.map(j => j.aciertos));
+  const ganadores = jugadores.filter(j => j.aciertos === max);
+  $("r-titulo").textContent = respondidas === 0 ? "Partida terminada"
+    : ganadores.length > 1 ? "¡Empate!"
+    : "¡Ganó " + ganadores[0].nombre + "!";
+  $("r-numero").hidden = true;
+  const equipos = $("r-equipos");
+  equipos.hidden = respondidas === 0;
+  equipos.replaceChildren(...jugadores.map((j, i) => {
+    const gano = respondidas > 0 && ganadores.length === 1 && ganadores[0] === j;
+    const caja = crear("div", "r-equipo eq-" + (i + 1) + (gano ? " ganador" : ""));
+    const nombre = crear("span", "nombre");
+    nombre.append(crear("span", "punto"), j.nombre);
+    const pct = j.respondidas ? Math.round(j.aciertos * 100 / j.respondidas) : 0;
+    caja.append(nombre, crear("span", "puntos", j.aciertos + " de " + j.respondidas), crear("span", "pct", "aciertos · " + pct + " %"));
+    return caja;
+  }));
+  $("r-detalle").hidden = respondidas > 0;
+  $("r-detalle").textContent = "No respondieron ninguna pregunta.";
+}
+
+// Un jugador: aciertos, porcentaje y detalle por tipo de pregunta.
+function mostrarResultadoUno() {
+  $("r-equipos").hidden = true;
+  $("r-detalle").hidden = false;
   const j = partida.jugadores[0];
   const total = j.respondidas;
   const pct = total ? Math.round(j.aciertos * 100 / total) : 0;
@@ -2126,8 +2316,11 @@ function mostrarResultado() {
     return deEste.length ? c.titulo + ": " + deEste.filter(r => r.acierto).length + " de " + deEste.length : null;
   }).filter(Boolean);
   $("r-detalle").textContent = total ? detalle.join(" · ") : "No respondiste ninguna pregunta.";
+}
 
-  // Para repasar: las preguntas que se respondieron mal, con su foto.
+// Para repasar: las preguntas que se respondieron mal, con su foto (y quién respondió, si son varios).
+function mostrarRepaso() {
+  const multi = partida.jugadores.length > 1;
   const errores = partida.registro.filter(r => !r.acierto);
   $("r-repaso").hidden = !errores.length;
   $("r-errores").replaceChildren(...errores.map(r => {
@@ -2138,7 +2331,12 @@ function mostrarResultado() {
     const texto = crear("div");
     const q = crear("p", "q", "¿En qué " + r.pregunta.concepto.nombre + " se encuentra " + r.pregunta.parte.nombre + "?");
     const res = crear("p", "r");
-    res.append("Respondiste ", crear("b", "mal", r.elegida), " · Correcta: ", crear("b", "bien", r.correcta));
+    if (multi) {
+      res.append(crear("span", "quien eq-" + (r.jugador + 1), partida.jugadores[r.jugador].nombre),
+                 " respondió ", crear("b", "mal", r.elegida), " · Correcta: ", crear("b", "bien", r.correcta));
+    } else {
+      res.append("Respondiste ", crear("b", "mal", r.elegida), " · Correcta: ", crear("b", "bien", r.correcta));
+    }
     texto.append(q, res);
     item.append(im, texto);
     return item;
@@ -2160,7 +2358,7 @@ document.addEventListener("keydown", e => {
         siguienteJuego();
       }
     } else if (juegoPantalla === "config" && e.key === "Enter" &&
-               (e.target === document.body || e.target.id === "j-jugador")) {
+               (e.target === document.body || (e.target.tagName === "INPUT" && e.target.closest("#j-config")))) {
       e.preventDefault();
       empezarPartida();
     }
