@@ -605,6 +605,132 @@
     background: var(--card);
   }
 
+  /* Juego: nueva partida, ronda y resultado */
+  .tarjeta-juego {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    box-shadow: var(--sombra);
+    padding: 32px 28px;
+    max-width: 560px;
+    width: 100%;
+    margin: 8px auto 0;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+  .tarjeta-juego h2 { font-size: 1.8rem; }
+  .sub-juego { margin: 0; color: var(--muted); }
+  .campo { display: flex; flex-direction: column; gap: 8px; font-weight: 600; }
+  .campo input {
+    font: inherit;
+    font-weight: 400;
+    padding: 11px 14px;
+    border: 1.5px solid var(--line);
+    border-radius: 10px;
+    background: #fff;
+    color: var(--ink);
+  }
+  .campo input:focus { outline: none; border-color: var(--accent); }
+  .chips { display: flex; gap: 8px; flex-wrap: wrap; }
+  .chip {
+    appearance: none;
+    border: 1.5px solid var(--line);
+    background: var(--card);
+    color: var(--ink);
+    border-radius: 999px;
+    padding: 8px 20px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .chip:hover { border-color: var(--accent); }
+  .chip[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+  .marcador {
+    display: flex;
+    gap: 18px;
+    align-items: center;
+    flex-wrap: wrap;
+    font-size: .95rem;
+    color: var(--muted);
+  }
+  .marcador #j-puntaje { color: var(--ink); font-weight: 600; }
+  .marcador #j-terminar { margin-left: auto; }
+  .opciones-juego {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 10px;
+    margin-top: 6px;
+  }
+  .boton-respuesta {
+    height: 64px;
+    border-radius: 12px;
+    border: 2px solid var(--line);
+    background: var(--card);
+    color: var(--ink);
+    font-size: 1.5rem;
+    font-weight: 700;
+    cursor: pointer;
+    padding: 0;
+    transition: background .15s ease, border-color .15s ease, opacity .15s ease;
+  }
+  .boton-respuesta:hover:not(:disabled) { border-color: var(--accent); background: var(--accent-soft); }
+  .boton-respuesta:disabled { cursor: default; opacity: .4; }
+  .boton-respuesta.correcta { opacity: 1; background: var(--ok-soft); border-color: var(--ok); color: var(--ok); }
+  .boton-respuesta.mal { opacity: 1; background: #fbeee9; border-color: var(--peligro); color: var(--peligro); }
+  .feedback { margin: 0; min-height: 1.5em; font-weight: 600; }
+  .feedback.bien { color: var(--ok); }
+  .feedback.mal { color: var(--peligro); }
+  .resultado { text-align: center; align-items: center; }
+  .r-numero {
+    margin: 0;
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: 3rem;
+    line-height: 1.1;
+    color: var(--accent);
+  }
+  .r-numero small {
+    display: block;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    font-size: 1rem;
+    color: var(--muted);
+    margin-top: 4px;
+  }
+  .repaso { max-width: 760px; margin: 0 auto; width: 100%; display: flex; flex-direction: column; gap: 12px; }
+  .repaso h3 { font-family: Georgia, "Times New Roman", serif; font-weight: normal; font-size: 1.35rem; margin: 0; }
+  .repaso-lista { display: flex; flex-direction: column; gap: 10px; }
+  .repaso-item {
+    display: flex;
+    gap: 14px;
+    align-items: center;
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 10px;
+  }
+  .repaso-item img { width: 76px; height: 76px; object-fit: cover; border-radius: 8px; flex: 0 0 auto; }
+  .repaso-item p { margin: 0; }
+  .repaso-item .q { font-family: Georgia, "Times New Roman", serif; font-size: 1.05rem; }
+  .repaso-item .r { font-size: .92rem; color: var(--muted); margin-top: 2px; }
+  .repaso-item b.mal { color: var(--peligro); }
+  .repaso-item b.bien { color: var(--ok); }
+  @media (max-width: 819px) {
+    #j-ronda .frame { height: min(44vh, 460px); min-height: 240px; }
+  }
+  @media (max-width: 560px) {
+    .opciones-juego { gap: 6px; }
+    .boton-respuesta { height: 56px; font-size: 1.3rem; }
+    .tarjeta-juego { padding: 24px 18px; }
+    .marcador { font-size: .85rem; gap: 10px; flex-wrap: nowrap; }
+    .marcador #j-terminar { white-space: nowrap; }
+    #j-ronda { gap: 12px; }
+    #j-ronda .frame { height: min(38vh, 360px); min-height: 220px; }
+    #j-ronda .pregunta { font-size: 1.3rem; }
+    #j-siguiente { scroll-margin-bottom: 16px; }
+  }
+  @media (max-width: 560px) and (max-height: 640px) {
+    #j-ronda .frame { height: 30vh; min-height: 170px; }
+  }
+
   /* Diálogo y avisos */
   dialog {
     border: 1px solid var(--line);
@@ -654,7 +780,7 @@
   <section class="vista" id="vista-inicio">
     <header class="cabecera">
       <h1>Yoga Trivia</h1>
-      <span class="tag">Boceto · paso 3: panel de creador</span>
+      <span class="tag">Boceto · paso 4: juego</span>
     </header>
 
     <div class="menu">
@@ -840,39 +966,71 @@
   <section class="vista" id="vista-juego" hidden>
     <header class="barra">
       <div class="barra-izq">
-        <button class="link" type="button" data-ir="inicio">← Menú</button>
+        <button class="link" type="button" id="j-menu">← Menú</button>
         <span class="modo-pill">Juego</span>
         <span class="nombre-juego" id="j-nombre"></span>
       </div>
     </header>
 
-    <div class="juego">
-      <div class="frame">
-        <img id="j-foto" alt="">
-        <div class="empty" id="j-vacio">
-          <svg width="56" height="56" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M32 14c6 7 6 21 0 30c-6-9-6-23 0-30z"/>
-            <path d="M32 44c-4-9-12-15-22-16c1 10 9 16 22 16z"/>
-            <path d="M32 44c4-9 12-15 22-16c-1 10-9 16-22 16z"/>
-            <path d="M14 51h36"/>
-          </svg>
-          <p id="j-vacio-texto">Apretá el botón para ver una postura.</p>
-        </div>
+    <!-- Nueva partida -->
+    <div class="tarjeta-juego" id="j-config">
+      <h2>Nueva partida</h2>
+      <p class="sub-juego" id="j-disponibles"></p>
+      <label class="campo">
+        <span>¿Quién juega?</span>
+        <input type="text" id="j-jugador" maxlength="30" placeholder="Nombre (opcional)" autocomplete="off">
+      </label>
+      <div class="campo">
+        <span id="j-cantidad-titulo">¿Cuántas posturas?</span>
+        <div class="chips" id="j-cantidades" role="group" aria-labelledby="j-cantidad-titulo"></div>
       </div>
-
-      <section class="panel" aria-live="polite">
-        <span class="tag" id="j-etiqueta">Cómo se juega</span>
-        <p class="pregunta instruccion" id="j-pregunta"></p>
-        <div class="acciones">
-          <button class="secondary" id="j-otra-pregunta" type="button" hidden>Otra pregunta</button>
-          <button class="primary" id="j-otra-postura" type="button">Mostrar postura al azar</button>
-        </div>
-      </section>
+      <p class="sub-juego">En cada postura vas a ver una pregunta. Respondé tocando la opción que te parezca correcta.</p>
+      <button class="primary" type="button" id="j-empezar">Empezar partida</button>
     </div>
 
-    <footer class="solo-compu">
-      <span>Atajos: <kbd>Espacio</kbd> otra postura · <kbd>Enter</kbd> otra pregunta</span>
-    </footer>
+    <!-- Ronda: foto + pregunta + opciones -->
+    <div class="vista" id="j-ronda" hidden>
+      <div class="marcador">
+        <span id="j-progreso"></span>
+        <span id="j-puntaje"></span>
+        <button class="link" type="button" id="j-terminar">Terminar partida</button>
+      </div>
+      <div class="juego">
+        <div class="frame">
+          <img id="j-foto" alt="">
+          <div class="empty error" id="j-vacio" hidden><p id="j-vacio-texto"></p></div>
+        </div>
+        <section class="panel">
+          <span class="tag" id="j-etiqueta">Pregunta</span>
+          <p class="pregunta" id="j-pregunta" aria-live="polite"></p>
+          <div class="opciones-juego" id="j-opciones"></div>
+          <p class="feedback" id="j-feedback" aria-live="polite"></p>
+          <div class="acciones">
+            <button class="primary" type="button" id="j-siguiente" hidden>Siguiente postura</button>
+          </div>
+        </section>
+      </div>
+      <footer class="solo-compu">
+        <span>Atajos: <kbd>1</kbd>–<kbd>5</kbd> o <kbd>A</kbd>–<kbd>E</kbd> responder · <kbd>Enter</kbd> seguir</span>
+      </footer>
+    </div>
+
+    <!-- Resultado -->
+    <div class="vista" id="j-resultado" hidden>
+      <div class="tarjeta-juego resultado">
+        <h2 id="r-titulo"></h2>
+        <p class="r-numero" id="r-numero"></p>
+        <p class="sub-juego" id="r-detalle"></p>
+        <div class="botones-fila">
+          <button class="primary" type="button" id="r-otra">Jugar otra partida</button>
+          <button class="secondary" type="button" data-ir="inicio">Volver al menú</button>
+        </div>
+      </div>
+      <section class="repaso" id="r-repaso" hidden>
+        <h3>Para repasar</h3>
+        <div class="repaso-lista" id="r-errores"></div>
+      </section>
+    </div>
   </section>
 
 </main>
@@ -1731,94 +1889,281 @@ $("in-trivia").addEventListener("change", e => {
 });
 
 // ================= Panel de juego =================
-const juego = { fotos: [], bolsa: [], actual: null, pendientes: [], nPregunta: 0 };
+// Hoy: un diseñador arma la trivia y un jugador responde.
+// Pensado para crecer: más de una pregunta por foto y, a futuro, hasta 3 jugadores por turnos.
+const AJUSTES_JUEGO = {
+  preguntasPorFoto: 1,  // cuántas preguntas se hacen sobre cada foto
+  maxJugadores: 3,      // a futuro: varios jugadores que responden por turnos
+};
+const CANTIDADES = [10, 20];   // opciones de "¿Cuántas posturas?" (además de "Todas")
+let cantidadElegida = 10;      // 10, 20 o "todas"
+let partida = null;
+let juegoPantalla = "config";  // "config" | "ronda" | "resultado"
 const jImg = $("j-foto");
 
+function fotosJugables() {
+  return estado.fotos.filter(f => f.lista && !f.excluida && contar(f) > 0);
+}
+
+function mostrarSubJuego(nombre) {
+  juegoPantalla = nombre;
+  for (const n of ["config", "ronda", "resultado"]) $("j-" + n).hidden = n !== nombre;
+  window.scrollTo(0, 0);
+}
+
 function iniciarJuego() {
-  juego.fotos = estado.fotos.filter(f => f.lista && !f.excluida && contar(f) > 0);
-  juego.bolsa = [];
-  juego.actual = null;
-  juego.pendientes = [];
-  $("j-otra-postura").textContent = "Mostrar postura al azar";
-  $("j-otra-pregunta").hidden = true;
-  $("j-etiqueta").textContent = "Cómo se juega";
-  const p = $("j-pregunta");
-  p.className = "pregunta instruccion";
-  p.textContent = "Mostrá una postura al azar y respondé las preguntas sobre lo que se ve en la foto.";
-  mostrarAvisoJuego("Apretá el botón para ver una postura.", false);
+  partida = null;
+  mostrarConfig();
 }
 
-function mostrarAvisoJuego(texto, esError) {
-  jImg.classList.remove("visible");
-  jImg.removeAttribute("src");
-  $("j-vacio-texto").textContent = texto;
-  $("j-vacio").classList.toggle("error", !!esError);
-  $("j-vacio").hidden = false;
+// ---------- Nueva partida ----------
+function mostrarConfig() {
+  mostrarSubJuego("config");
+  const n = fotosJugables().length;
+  $("j-disponibles").textContent = (estado.nombre ? "«" + estado.nombre + "» · " : "") +
+    plural(n, "postura lista", "posturas listas") + " para jugar.";
+  const opciones = CANTIDADES.filter(c => c < n).map(c => ({ valor: c, texto: String(c) }));
+  opciones.push({ valor: "todas", texto: "Todas (" + n + ")" });
+  if (!opciones.some(o => o.valor === cantidadElegida)) cantidadElegida = opciones[0].valor;
+  $("j-cantidades").replaceChildren(...opciones.map(o => {
+    const b = crear("button", "chip", o.texto);
+    b.type = "button";
+    b.dataset.valor = String(o.valor);
+    b.setAttribute("aria-pressed", String(o.valor === cantidadElegida));
+    return b;
+  }));
+  $("j-empezar").disabled = n === 0;
 }
 
-// Baraja las fotos: no se repite ninguna hasta que salieron todas.
-function nuevaVuelta() {
-  juego.bolsa = mezclar(juego.fotos.map((_, i) => i));
-  const u = juego.bolsa.length - 1;
-  if (u > 0 && juego.bolsa[u] === juego.actual) [juego.bolsa[0], juego.bolsa[u]] = [juego.bolsa[u], juego.bolsa[0]];
+$("j-cantidades").addEventListener("click", e => {
+  const b = e.target.closest(".chip");
+  if (!b) return;
+  cantidadElegida = b.dataset.valor === "todas" ? "todas" : Number(b.dataset.valor);
+  $("j-cantidades").querySelectorAll(".chip").forEach(c => c.setAttribute("aria-pressed", String(c === b)));
+});
+
+function empezarPartida() {
+  const disponibles = fotosJugables();
+  if (!disponibles.length) return;
+  const cantidad = cantidadElegida === "todas" ? disponibles.length : Math.min(cantidadElegida, disponibles.length);
+  // Cada ronda es una foto con su lista de preguntas (hoy, una sola), elegidas al azar
+  // entre las que el creador respondió para esa foto.
+  const rondas = mezclar(disponibles.slice()).slice(0, cantidad).map(foto => ({
+    foto,
+    preguntas: mezclar(PREGUNTAS.filter(p => foto.respuestas[p.clave])).slice(0, AJUSTES_JUEGO.preguntasPorFoto),
+  }));
+  partida = {
+    jugadores: [{ nombre: $("j-jugador").value.trim(), aciertos: 0, respondidas: 0 }],
+    turno: 0,          // jugador que responde ahora (hoy siempre el único)
+    rondas,
+    iRonda: 0,
+    iPregunta: 0,
+    respondida: false,
+    registro: [],      // cada respuesta: { foto, pregunta, jugador, elegida, correcta, acierto }
+  };
+  mostrarSubJuego("ronda");
+  mostrarPreguntaJuego();
 }
+$("j-empezar").addEventListener("click", empezarPartida);
 
-function otraPostura() {
-  if (!juego.fotos.length) {
-    mostrarAvisoJuego("No hay fotos listas. Armá la trivia en el panel de creador.", true);
-    return;
-  }
-  if (!juego.bolsa.length) nuevaVuelta();
-  juego.actual = juego.bolsa.pop();
-  const f = juego.fotos[juego.actual];
+// ---------- Ronda ----------
+const rondaActual = () => partida.rondas[partida.iRonda];
+const preguntaActual = () => rondaActual().preguntas[partida.iPregunta];
+const hayMasPreguntas = () => partida.iPregunta < rondaActual().preguntas.length - 1;
+const hayMasRondas = () => partida.iRonda < partida.rondas.length - 1;
 
+function cargarFotoJuego(f) {
   jImg.style.transition = "none";
   jImg.classList.remove("visible");
   void jImg.offsetWidth;
   jImg.style.transition = "";
-  jImg.onload = () => { $("j-vacio").hidden = true; jImg.classList.add("visible"); };
-  jImg.onerror = () => mostrarAvisoJuego("No se pudo abrir esta foto.", true);
+  $("j-vacio").hidden = true;
+  jImg.onload = () => jImg.classList.add("visible");
+  jImg.onerror = () => {
+    $("j-vacio-texto").textContent = "No se pudo abrir esta foto.";
+    $("j-vacio").hidden = false;
+  };
   jImg.alt = "Postura de yoga";
   jImg.src = urlDe(f);
-  $("j-otra-postura").textContent = "Otra postura";
-
-  if (juego.bolsa.length) new Image().src = urlDe(juego.fotos[juego.bolsa[juego.bolsa.length - 1]]);
-
-  // Solo las preguntas que el creador respondió para esta foto, en orden al azar.
-  juego.pendientes = mezclar(PREGUNTAS.filter(p => f.respuestas[p.clave]));
-  juego.nPregunta = 0;
-  $("j-otra-pregunta").hidden = false;
-  otraPregunta();
 }
 
-function otraPregunta() {
-  if (juego.actual === null || !juego.pendientes.length) return;
-  const p = juego.pendientes.pop();
-  juego.nPregunta++;
-  $("j-etiqueta").textContent = "Pregunta " + juego.nPregunta;
+function mostrarPreguntaJuego() {
+  const ronda = rondaActual();
+  const p = preguntaActual();
+  partida.respondida = false;
+  window.scrollTo(0, 0);
+  if (partida.iPregunta === 0) {
+    cargarFotoJuego(ronda.foto);
+    if (hayMasRondas()) new Image().src = urlDe(partida.rondas[partida.iRonda + 1].foto);
+  }
+  $("j-progreso").textContent = "Postura " + (partida.iRonda + 1) + " de " + partida.rondas.length;
+  $("j-etiqueta").textContent = ronda.preguntas.length > 1
+    ? "Pregunta " + (partida.iPregunta + 1) + " de " + ronda.preguntas.length
+    : "Pregunta";
   const el = $("j-pregunta");
-  el.className = "pregunta";
   el.replaceChildren(
     "¿En qué ", crear("span", "concepto", p.concepto.nombre),
     " se encuentra ", crear("b", null, p.parte.nombre), "?");
   el.classList.remove("entra");
   void el.offsetWidth;
   el.classList.add("entra");
-  const quedan = juego.pendientes.length > 0;
-  const b = $("j-otra-pregunta");
-  b.disabled = !quedan;
-  b.textContent = quedan ? "Otra pregunta" : "No quedan preguntas para esta foto";
+  $("j-opciones").replaceChildren(...p.concepto.opciones.map(v => {
+    const b = crear("button", "boton-respuesta", v);
+    b.type = "button";
+    b.dataset.valor = v;
+    b.setAttribute("aria-label", p.concepto.titulo + " " + v);
+    return b;
+  }));
+  const fb = $("j-feedback");
+  fb.className = "feedback";
+  fb.textContent = "";
+  $("j-siguiente").hidden = true;
+  actualizarPuntaje();
 }
 
-$("j-otra-postura").addEventListener("click", otraPostura);
-$("j-otra-pregunta").addEventListener("click", otraPregunta);
+function actualizarPuntaje() {
+  // Con un jugador: "3 aciertos de 4". Con varios (a futuro) se listan todos.
+  $("j-puntaje").textContent = partida.jugadores.map(j =>
+    (j.nombre ? j.nombre + ": " : "") + plural(j.aciertos, "acierto", "aciertos") + " de " + j.respondidas
+  ).join(" · ");
+}
+
+// Un solo intento: se marca la elegida y se muestra la correcta.
+function responder(valor) {
+  if (!partida || partida.respondida) return;
+  const ronda = rondaActual();
+  const p = preguntaActual();
+  const correcta = ronda.foto.respuestas[p.clave];
+  const acierto = valor === correcta;
+  const jugador = partida.jugadores[partida.turno];
+  jugador.respondidas++;
+  if (acierto) jugador.aciertos++;
+  partida.registro.push({ foto: ronda.foto, pregunta: p, jugador: partida.turno, elegida: valor, correcta, acierto });
+  partida.respondida = true;
+
+  $("j-opciones").querySelectorAll(".boton-respuesta").forEach(b => {
+    b.disabled = true;
+    if (b.dataset.valor === correcta) b.classList.add("correcta");
+    else if (b.dataset.valor === valor) b.classList.add("mal");
+  });
+  const fb = $("j-feedback");
+  fb.className = "feedback " + (acierto ? "bien" : "mal");
+  fb.textContent = acierto
+    ? "¡Correcto! Es la " + correcta + "."
+    : "No era la " + valor + ". La respuesta correcta es la " + correcta + ".";
+  const sig = $("j-siguiente");
+  sig.textContent = hayMasPreguntas() ? "Siguiente pregunta" : hayMasRondas() ? "Siguiente postura" : "Ver resultado";
+  sig.hidden = false;
+  actualizarPuntaje();
+  // En pantallas chicas, baja hasta el botón para seguir.
+  sig.scrollIntoView({ block: "nearest", behavior: "smooth" });
+}
+
+$("j-opciones").addEventListener("click", e => {
+  const b = e.target.closest(".boton-respuesta");
+  if (b && !b.disabled) responder(b.dataset.valor);
+});
+
+function siguienteJuego() {
+  if (!partida || !partida.respondida) return;
+  // A futuro, con varios jugadores, acá pasa el turno al siguiente.
+  partida.turno = (partida.turno + 1) % partida.jugadores.length;
+  if (hayMasPreguntas()) partida.iPregunta++;
+  else if (hayMasRondas()) { partida.iRonda++; partida.iPregunta = 0; }
+  else return mostrarResultado();
+  mostrarPreguntaJuego();
+}
+$("j-siguiente").addEventListener("click", siguienteJuego);
+
+$("j-terminar").addEventListener("click", async () => {
+  const ok = await confirmar({
+    titulo: "¿Terminar la partida?",
+    texto: partida && partida.registro.length
+      ? "Vas a ver el resultado de lo que respondiste hasta ahora."
+      : "Todavía no respondiste ninguna pregunta.",
+    si: "Terminar partida",
+    no: "Seguir jugando",
+  });
+  if (ok) mostrarResultado();
+});
+
+$("j-menu").addEventListener("click", async () => {
+  if (juegoPantalla === "ronda" && partida && partida.registro.length) {
+    const ok = await confirmar({
+      titulo: "¿Salir de la partida?",
+      texto: "Se pierde lo que llevás jugado en esta partida.",
+      si: "Salir",
+      no: "Seguir jugando",
+    });
+    if (!ok) return;
+  }
+  irA("inicio");
+});
+
+// ---------- Resultado ----------
+function mostrarResultado() {
+  mostrarSubJuego("resultado");
+  const j = partida.jugadores[0];
+  const total = j.respondidas;
+  const pct = total ? Math.round(j.aciertos * 100 / total) : 0;
+  let titulo = total === 0 ? "Partida terminada"
+    : pct === 100 ? "¡Perfecto!"
+    : pct >= 70 ? "¡Muy bien!"
+    : pct >= 40 ? "¡Buen intento!"
+    : "A seguir practicando";
+  if (j.nombre && total) {
+    titulo = titulo.endsWith("!") ? titulo.slice(0, -1) + ", " + j.nombre + "!" : titulo + ", " + j.nombre;
+  }
+  $("r-titulo").textContent = titulo;
+
+  const num = $("r-numero");
+  num.hidden = !total;
+  if (total) num.replaceChildren(j.aciertos + " de " + total, crear("small", null, "aciertos · " + pct + " %"));
+
+  // Detalle por tipo de pregunta (postura / posición).
+  const detalle = CONCEPTOS.map(c => {
+    const deEste = partida.registro.filter(r => r.pregunta.concepto.id === c.id);
+    return deEste.length ? c.titulo + ": " + deEste.filter(r => r.acierto).length + " de " + deEste.length : null;
+  }).filter(Boolean);
+  $("r-detalle").textContent = total ? detalle.join(" · ") : "No respondiste ninguna pregunta.";
+
+  // Para repasar: las preguntas que se respondieron mal, con su foto.
+  const errores = partida.registro.filter(r => !r.acierto);
+  $("r-repaso").hidden = !errores.length;
+  $("r-errores").replaceChildren(...errores.map(r => {
+    const item = crear("div", "repaso-item");
+    const im = crear("img");
+    im.src = urlDe(r.foto);
+    im.alt = "Postura de yoga";
+    const texto = crear("div");
+    const q = crear("p", "q", "¿En qué " + r.pregunta.concepto.nombre + " se encuentra " + r.pregunta.parte.nombre + "?");
+    const res = crear("p", "r");
+    res.append("Respondiste ", crear("b", "mal", r.elegida), " · Correcta: ", crear("b", "bien", r.correcta));
+    texto.append(q, res);
+    item.append(im, texto);
+    return item;
+  }));
+}
+$("r-otra").addEventListener("click", () => mostrarConfig());
 
 // ================= Atajos de teclado =================
 document.addEventListener("keydown", e => {
   if ($("dialogo").open || e.altKey || e.ctrlKey || e.metaKey) return;
-  if (estado.vista === "juego" && e.target === document.body && !e.repeat) {
-    if (e.code === "Space") { e.preventDefault(); otraPostura(); }
-    else if (e.key === "Enter") { e.preventDefault(); otraPregunta(); }
+  if (estado.vista === "juego" && !e.repeat) {
+    if (juegoPantalla === "ronda" && partida && !/INPUT|TEXTAREA/.test(e.target.tagName)) {
+      const tecla = e.key.length === 1 ? e.key.toUpperCase() : "";
+      if (!partida.respondida && preguntaActual().concepto.opciones.includes(tecla)) {
+        e.preventDefault();
+        responder(tecla);
+      } else if (partida.respondida && (e.key === "Enter" || e.code === "Space") && e.target === document.body) {
+        e.preventDefault();
+        siguienteJuego();
+      }
+    } else if (juegoPantalla === "config" && e.key === "Enter" &&
+               (e.target === document.body || e.target.id === "j-jugador")) {
+      e.preventDefault();
+      empezarPartida();
+    }
   }
   if (estado.vista === "creador" && estado.pantalla === "galeria" && e.key === "Escape") {
     seleccion.clear(); renderTira(); mostrarEditor();
