@@ -1,0 +1,1856 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Yoga Trivia</title>
+<style>
+  :root {
+    --bg: #f3eee6;
+    --card: #fffdf9;
+    --ink: #2a2925;
+    --muted: #7a756b;
+    --line: #e3dccf;
+    --juego: #4f6f52;
+    --juego-hover: #415d43;
+    --juego-soft: #e8efe6;
+    --creador: #9a5b1e;
+    --creador-hover: #7f4a17;
+    --creador-soft: #f5e8d6;
+    --ok: #4f7a4f;
+    --ok-soft: #e3ede1;
+    --peligro: #a0442d;
+    --accent: var(--juego);
+    --accent-hover: var(--juego-hover);
+    --accent-soft: var(--juego-soft);
+    --accent-ink: #ffffff;
+    --sombra: 0 1px 2px rgba(0,0,0,.04), 0 10px 28px rgba(60,50,30,.07);
+  }
+  body.modo-creador {
+    --accent: var(--creador);
+    --accent-hover: var(--creador-hover);
+    --accent-soft: var(--creador-soft);
+  }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  html, body { margin: 0; min-height: 100%; }
+  body {
+    background: var(--bg);
+    color: var(--ink);
+    font: 16px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    display: flex;
+    justify-content: center;
+    padding: 28px 20px 36px;
+  }
+  body.modo-creador::before, body.modo-juego::before {
+    content: "";
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    height: 5px;
+    background: var(--accent);
+  }
+  main {
+    width: 100%;
+    max-width: 1080px;
+    min-width: 0;
+  }
+  .vista {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+  }
+  h1, h2 {
+    font-family: Georgia, "Times New Roman", serif;
+    font-weight: normal;
+    margin: 0;
+  }
+  h1 { font-size: 2rem; }
+  .tag {
+    font-size: .75rem;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: .08em;
+  }
+
+  /* Barras superiores */
+  .cabecera {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  .barra {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    min-height: 40px;
+  }
+  .barra-izq, .barra-der { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+  .modo-pill {
+    background: var(--accent);
+    color: var(--accent-ink);
+    border-radius: 999px;
+    padding: 3px 14px;
+    font-size: .8rem;
+    font-weight: 600;
+    letter-spacing: .06em;
+    text-transform: uppercase;
+  }
+  .resumen-barra { font-size: .9rem; color: var(--muted); }
+  .sub-barra {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-top: -6px;
+    font-size: .92rem;
+  }
+  .herramientas { display: flex; gap: 18px; flex-wrap: wrap; }
+  .nombre-trivia {
+    appearance: none;
+    background: none;
+    border: 0;
+    padding: 2px 6px;
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: 1.25rem;
+    color: var(--ink);
+    cursor: pointer;
+    border-radius: 6px;
+  }
+  .nombre-trivia:hover { background: var(--accent-soft); }
+  .nombre-trivia.vacio {
+    font-family: inherit;
+    font-size: .95rem;
+    color: var(--accent);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+  .nombre-juego { font-family: Georgia, "Times New Roman", serif; font-size: 1.2rem; }
+  dialog.tono-creador {
+    --accent: var(--creador);
+    --accent-hover: var(--creador-hover);
+    --accent-soft: var(--creador-soft);
+  }
+  #d-campo-zona { margin: -6px 0 18px; }
+  #d-campo {
+    width: 100%;
+    font: inherit;
+    padding: 10px 12px;
+    border: 1.5px solid var(--line);
+    border-radius: 10px;
+    background: #fff;
+    color: var(--ink);
+  }
+  #d-campo:focus { outline: none; border-color: var(--accent); }
+  #d-error { text-align: left; margin: 6px 0 0; }
+  #d-botones:has(> :nth-child(3)) { flex-direction: column-reverse; align-items: stretch; }
+
+  /* Botones */
+  button { font: inherit; }
+  button.primary, button.secondary {
+    appearance: none;
+    border-radius: 999px;
+    font-size: 1.05rem;
+    font-weight: 600;
+    padding: 13px 24px;
+    cursor: pointer;
+    transition: background .15s ease, color .15s ease, transform .05s ease;
+  }
+  button.chico { font-size: .95rem; padding: 9px 18px; }
+  button.primary {
+    border: 0;
+    background: var(--accent);
+    color: var(--accent-ink);
+  }
+  button.primary:hover:not(:disabled) { background: var(--accent-hover); }
+  button.primary:disabled { background: var(--line); color: var(--muted); cursor: default; }
+  button.secondary {
+    border: 1.5px solid var(--accent);
+    background: transparent;
+    color: var(--accent);
+  }
+  button.secondary:hover:not(:disabled) { background: var(--accent-soft); }
+  button.secondary:disabled { border-color: var(--line); color: var(--muted); cursor: default; }
+  button.primary:active:not(:disabled), button.secondary:active:not(:disabled) { transform: translateY(1px); }
+  button:focus-visible { outline: 3px solid color-mix(in srgb, var(--accent) 40%, white); outline-offset: 3px; }
+  button.link {
+    appearance: none;
+    background: none;
+    border: 0;
+    padding: 0;
+    color: var(--accent);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    cursor: pointer;
+  }
+  button.link.peligro { color: var(--peligro); }
+  .botones-fila { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; }
+
+  /* Tarjetas */
+  .frame, .panel, .opcion, .zona-carga, .terminada {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    box-shadow: var(--sombra);
+  }
+
+  /* Menú inicial */
+  .menu {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 18px;
+    margin-top: 8px;
+  }
+  @media (min-width: 720px) {
+    .menu { grid-template-columns: 1fr 1fr; }
+  }
+  .opcion {
+    padding: 28px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    min-height: 300px;
+  }
+  .opcion-creador { --accent: var(--creador); --accent-hover: var(--creador-hover); --accent-soft: var(--creador-soft); }
+  .opcion-juego { --accent: var(--juego); --accent-hover: var(--juego-hover); --accent-soft: var(--juego-soft); }
+  .opcion .icono {
+    width: 52px; height: 52px;
+    border-radius: 14px;
+    background: var(--accent-soft);
+    color: var(--accent);
+    display: grid;
+    place-items: center;
+    margin-bottom: 6px;
+  }
+  .opcion h2 { font-size: 1.75rem; color: var(--accent); }
+  .opcion p { margin: 0; }
+  .opcion .estado { font-size: .92rem; color: var(--muted); }
+  .opcion .acciones { margin-top: auto; padding-top: 14px; }
+
+  /* Foto + panel */
+  .juego, .editor {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 18px;
+  }
+  @media (min-width: 820px) {
+    .juego { grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); }
+    .editor { grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); }
+  }
+  .frame {
+    position: relative;
+    height: min(66vh, 580px);
+    min-height: 320px;
+    overflow: hidden;
+  }
+  @media (max-width: 819px) {
+    .frame { height: min(56vh, 520px); }
+  }
+  .frame img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    display: block;
+    opacity: 0;
+    transition: opacity .35s ease;
+  }
+  .frame img.visible { opacity: 1; }
+  .empty {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    padding: 24px;
+    color: var(--muted);
+    text-align: center;
+  }
+  .empty svg { color: var(--accent); opacity: .7; }
+  .empty p { margin: 0; max-width: 34ch; }
+  .empty.error svg { color: var(--peligro); }
+  .panel {
+    padding: 26px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .acciones {
+    margin-top: auto;
+    padding-top: 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  /* Juego: preguntas */
+  .pregunta {
+    margin: 0;
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: clamp(1.45rem, 2.6vw, 1.95rem);
+    line-height: 1.3;
+  }
+  .pregunta .concepto {
+    color: var(--accent);
+    font-weight: bold;
+    background: var(--accent-soft);
+    border-radius: 6px;
+    padding: 0 .2em;
+  }
+  .pregunta b { font-weight: bold; }
+  .pregunta.instruccion {
+    font-family: inherit;
+    font-size: 1.05rem;
+    line-height: 1.5;
+    color: var(--muted);
+  }
+  .pregunta.entra { animation: entra .35s ease; }
+  @keyframes entra {
+    from { opacity: 0; transform: translateY(8px); }
+    to   { opacity: 1; transform: none; }
+  }
+
+  /* Creador: carga inicial y pantalla "Foto lista" */
+  .zona-carga, .terminada {
+    padding: 52px 28px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+    text-align: center;
+  }
+  .zona-carga { border-style: dashed; border-width: 2px; }
+  .zona-carga h2, .terminada h2 { font-size: 1.7rem; }
+  .zona-carga p, .terminada p { margin: 0; color: var(--muted); max-width: 46ch; }
+  .zona-carga > svg { color: var(--accent); }
+  .zona-carga .botones-fila, .terminada .botones-fila { margin-top: 8px; }
+  .arrastrando .zona-carga, .arrastrando .editor .frame, .arrastrando .terminada {
+    border-color: var(--accent);
+    background: var(--accent-soft);
+  }
+  .terminada .check {
+    width: 64px; height: 64px;
+    border-radius: 50%;
+    background: var(--ok-soft);
+    color: var(--ok);
+    display: grid;
+    place-items: center;
+    margin-bottom: 4px;
+  }
+  .terminada .pregunta-mas { color: var(--ink); font-weight: 600; margin-top: 10px; }
+  .separador {
+    width: 100%;
+    max-width: 440px;
+    border-top: 1px solid var(--line);
+    margin: 18px 0 6px;
+  }
+
+  /* Creador: editor de una foto */
+  .panel-cabeza {
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+  .navegador { display: flex; align-items: center; gap: 10px; }
+  .flecha {
+    width: 32px; height: 32px;
+    border-radius: 50%;
+    border: 1.5px solid var(--line);
+    background: var(--card);
+    color: var(--ink);
+    cursor: pointer;
+    font-size: 1.15rem;
+    line-height: 1;
+    padding: 0 0 2px;
+  }
+  .flecha:hover:not(:disabled) { border-color: var(--accent); color: var(--accent); }
+  .flecha:disabled { opacity: .35; cursor: default; }
+  .badge-lista {
+    background: var(--ok-soft);
+    color: var(--ok);
+    font-size: .82rem;
+    font-weight: 600;
+    padding: 2px 12px;
+    border-radius: 999px;
+  }
+  .sub { font-size: .85rem; color: var(--muted); overflow-wrap: anywhere; margin-top: -6px; }
+  .nota {
+    margin: 0;
+    font-size: .9rem;
+    background: var(--accent-soft);
+    color: var(--creador-hover);
+    padding: 8px 12px;
+    border-radius: 8px;
+  }
+  .respuestas {
+    display: grid;
+    grid-template-columns: auto auto auto;
+    justify-content: start;
+    column-gap: 18px;
+    row-gap: 10px;
+    align-items: center;
+  }
+  .respuestas .cab {
+    font-size: .75rem;
+    text-transform: uppercase;
+    letter-spacing: .08em;
+    color: var(--muted);
+  }
+  .respuestas .parte { font-weight: 600; }
+  .opciones { display: flex; gap: 5px; }
+  .opt {
+    width: 34px; height: 34px;
+    border-radius: 8px;
+    border: 1.5px solid var(--line);
+    background: var(--card);
+    color: var(--ink);
+    font-weight: 600;
+    cursor: pointer;
+    padding: 0;
+  }
+  .opt:hover { border-color: var(--accent); }
+  .opt[aria-pressed="true"] {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: var(--accent-ink);
+  }
+  @media (max-width: 560px) {
+    .panel { padding: 18px; }
+    .respuestas { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 12px; }
+    .respuestas .cab-vacia { display: none; }
+    .respuestas .parte { grid-column: 1 / -1; margin-top: 6px; }
+    .opciones { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px; }
+    .opt { width: auto; height: 32px; }
+  }
+  .error { margin: 0; color: var(--peligro); font-size: .9rem; text-align: center; }
+  .alerta {
+    margin: 0;
+    background: #fbeee9;
+    color: var(--peligro);
+    border-radius: 10px;
+    padding: 10px 14px;
+    font-size: .92rem;
+  }
+
+  /* Creador: tira de miniaturas */
+  .tira-cabeza {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    font-size: .85rem;
+    color: var(--muted);
+  }
+  .leyenda { display: flex; gap: 14px; flex-wrap: wrap; align-items: center; }
+  .leyenda span { display: inline-flex; align-items: center; gap: 6px; }
+  .muestra { width: 12px; height: 12px; border-radius: 4px; border: 3px solid var(--line); }
+  .muestra.lista { border-color: var(--ok); }
+  .tira {
+    display: flex;
+    gap: 8px;
+    overflow-x: auto;
+    padding: 6px 4px 12px;
+  }
+  .miniatura {
+    position: relative;
+    flex: 0 0 auto;
+    width: 64px; height: 64px;
+    padding: 0;
+    border-radius: 10px;
+    border: 3px solid var(--line);
+    background: var(--card);
+    overflow: hidden;
+    cursor: pointer;
+  }
+  .miniatura img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .miniatura.lista { border-color: var(--ok); }
+  .miniatura.lista::after {
+    content: "✓";
+    position: absolute;
+    right: 2px; bottom: 2px;
+    width: 18px; height: 18px;
+    border-radius: 50%;
+    background: var(--ok);
+    color: #fff;
+    font-size: 11px;
+    font-weight: 700;
+    line-height: 18px;
+    text-align: center;
+  }
+  .miniatura.actual { outline: 3px solid var(--accent); outline-offset: 2px; }
+
+  .miniatura.fuera img { opacity: .35; filter: grayscale(1); }
+  .miniatura.fuera::before {
+    content: "fuera";
+    position: absolute;
+    left: 0; right: 0; top: 0;
+    background: rgba(42,41,37,.75);
+    color: #fff;
+    font-size: 11px;
+    line-height: 16px;
+    text-align: center;
+    z-index: 1;
+  }
+  .muestra.fuera { background: var(--line); opacity: .6; }
+  .badges { display: flex; gap: 6px; flex-wrap: wrap; }
+  .badge-fuera {
+    background: #ece8e1;
+    color: var(--muted);
+    font-size: .82rem;
+    font-weight: 600;
+    padding: 2px 12px;
+    border-radius: 999px;
+  }
+  .acciones-foto { text-align: center; font-size: .9rem; color: var(--muted); }
+  button.secondary.peligro { border-color: var(--peligro); color: var(--peligro); }
+  button.secondary.peligro:hover:not(:disabled) { background: #fbeee9; }
+  button.secondary.peligro:disabled { border-color: var(--line); color: var(--muted); }
+
+  /* Creador: administrar fotos */
+  .galeria-cabeza {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+  .galeria-cabeza h2 { font-size: 1.6rem; margin-bottom: 4px; }
+  .galeria-cabeza p { margin: 0; color: var(--muted); max-width: 62ch; }
+  .galeria-filtros { font-size: .92rem; color: var(--muted); display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  .galeria {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(118px, 1fr));
+    gap: 12px;
+  }
+  .g-item {
+    position: relative;
+    aspect-ratio: 1;
+    padding: 0;
+    border-radius: 12px;
+    border: 3px solid var(--line);
+    background: var(--card);
+    overflow: hidden;
+    cursor: pointer;
+  }
+  .g-item img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .g-item.lista { border-color: var(--ok); }
+  .g-item.fuera img { opacity: .35; filter: grayscale(1); }
+  .g-item .g-estado {
+    position: absolute;
+    left: 6px; bottom: 6px;
+    font-size: 11px;
+    font-weight: 600;
+    padding: 1px 8px;
+    border-radius: 999px;
+    background: rgba(255,253,249,.92);
+    color: var(--muted);
+  }
+  .g-item.lista .g-estado { color: var(--ok); }
+  .g-item .g-marca {
+    position: absolute;
+    top: 6px; right: 6px;
+    width: 24px; height: 24px;
+    border-radius: 50%;
+    border: 2px solid #fff;
+    background: rgba(42,41,37,.35);
+    color: #fff;
+    font-size: 14px;
+    font-weight: 700;
+    line-height: 20px;
+    text-align: center;
+  }
+  .g-item[aria-pressed="true"] { outline: 4px solid var(--accent); outline-offset: 2px; }
+  .g-item[aria-pressed="true"] .g-marca { background: var(--accent); }
+  .seleccion-barra {
+    position: sticky;
+    bottom: 14px;
+    z-index: 2;
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    box-shadow: 0 8px 30px rgba(60,50,30,.15);
+    padding: 12px 16px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  .seleccion-barra .cuenta { font-weight: 600; }
+
+  footer {
+    display: flex;
+    justify-content: flex-end;
+    gap: 12px;
+    flex-wrap: wrap;
+    border-top: 1px solid var(--line);
+    padding-top: 14px;
+    font-size: .85rem;
+    color: var(--muted);
+  }
+  kbd {
+    font: inherit;
+    font-size: .8rem;
+    border: 1px solid var(--line);
+    border-bottom-width: 2px;
+    border-radius: 5px;
+    padding: 0 6px;
+    background: var(--card);
+  }
+
+  /* Diálogo y avisos */
+  dialog {
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 26px;
+    max-width: 440px;
+    background: var(--card);
+    color: var(--ink);
+    box-shadow: 0 20px 60px rgba(0,0,0,.2);
+  }
+  dialog::backdrop { background: rgba(40,35,25,.35); }
+  dialog h2 { font-size: 1.4rem; margin-bottom: 10px; }
+  dialog p { margin: 0 0 20px; color: var(--muted); }
+  dialog .botones-fila { justify-content: flex-end; }
+  .aviso {
+    position: fixed;
+    left: 50%;
+    bottom: 24px;
+    transform: translate(-50%, 16px);
+    background: var(--ink);
+    color: #fff;
+    padding: 10px 20px;
+    border-radius: 999px;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity .25s ease, transform .25s ease;
+    font-size: .95rem;
+    max-width: calc(100% - 40px);
+    text-align: center;
+  }
+  .aviso.ver { opacity: 1; transform: translate(-50%, 0); }
+
+  @media (prefers-reduced-motion: reduce) {
+    .pregunta.entra { animation: none; }
+    .frame img, .aviso { transition: none; }
+  }
+  /* En celulares y tablets: sin carpetas, sin arrastrar y sin atajos de teclado */
+  @media (pointer: coarse) {
+    .solo-compu { display: none !important; }
+  }
+</style>
+</head>
+<body class="modo-inicio">
+<main>
+
+  <!-- ============ MENÚ INICIAL ============ -->
+  <section class="vista" id="vista-inicio">
+    <header class="cabecera">
+      <h1>Yoga Trivia</h1>
+      <span class="tag">Boceto · paso 3: panel de creador</span>
+    </header>
+
+    <div class="menu">
+      <article class="opcion opcion-creador">
+        <div class="icono" aria-hidden="true">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M4 20h4L18.5 9.5a2.1 2.1 0 0 0-3-3L5 17v3z"/><path d="M13.5 8.5l2 2"/>
+          </svg>
+        </div>
+        <h2>Creador</h2>
+        <p>Cargá las fotos y marcá la respuesta correcta de cada pregunta.</p>
+        <p class="estado" id="estado-creador"></p>
+        <div class="acciones">
+          <button class="primary" type="button" data-ir="creador">Entrar al creador</button>
+          <button class="link" type="button" data-importar>Importar una trivia</button>
+        </div>
+      </article>
+
+      <article class="opcion opcion-juego">
+        <div class="icono" aria-hidden="true">
+          <svg width="28" height="28" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M32 14c6 7 6 21 0 30c-6-9-6-23 0-30z"/>
+            <path d="M32 44c-4-9-12-15-22-16c1 10 9 16 22 16z"/>
+            <path d="M32 44c4-9 12-15 22-16c-1 10-9 16-22 16z"/>
+          </svg>
+        </div>
+        <h2>Juego</h2>
+        <p>Mirá cada postura y respondé las preguntas sobre lo que se ve en la foto.</p>
+        <p class="estado" id="estado-juego"></p>
+        <div class="acciones">
+          <button class="primary" type="button" id="btn-jugar" data-ir="juego">Jugar</button>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <!-- ============ PANEL DE CREADOR ============ -->
+  <section class="vista" id="vista-creador" hidden>
+    <header class="barra">
+      <div class="barra-izq">
+        <button class="link" type="button" data-ir="inicio">← Menú</button>
+        <span class="modo-pill">Creador</span>
+        <button class="nombre-trivia" type="button" id="c-nombre-trivia" title="Cambiar el nombre de la trivia"></button>
+      </div>
+      <div class="barra-der">
+        <button class="link" type="button" id="btn-terminar">Terminar trivia</button>
+      </div>
+    </header>
+    <div class="sub-barra" id="c-sub-barra">
+      <span class="resumen-barra" id="c-resumen"></span>
+      <span class="herramientas">
+        <button class="link" type="button" id="btn-administrar">Administrar fotos</button>
+        <button class="link" type="button" id="btn-exportar">Exportar trivia</button>
+        <button class="link" type="button" data-importar>Importar trivia</button>
+      </span>
+    </div>
+
+    <p class="alerta" id="c-alerta" hidden>Este navegador no permite guardar el trabajo: si cerrás o recargás la página, se pierde lo cargado.</p>
+
+    <!-- Sin fotos todavía -->
+    <div class="zona-carga" id="c-vacio">
+      <svg width="52" height="52" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="1.8"/><path d="M21 16l-5-5-8 9"/>
+      </svg>
+      <h2>Agregá las fotos de tu trivia</h2>
+      <p>Podés agregarlas de a una o varias juntas.<span class="solo-compu"> También podés arrastrarlas acá.</span></p>
+      <div class="botones-fila">
+        <button class="primary" type="button" data-agregar="una">Agregar una foto</button>
+        <button class="secondary" type="button" data-agregar="varias">Agregar varias fotos</button>
+      </div>
+      <button class="link solo-compu" type="button" data-agregar="carpeta">o elegí una carpeta entera</button>
+      <div class="separador"></div>
+      <p>¿Te pasaron una trivia ya armada?</p>
+      <button class="link" type="button" data-importar>Importar una trivia</button>
+    </div>
+
+    <div id="c-trabajo" class="vista" hidden>
+      <!-- Editor de una foto -->
+      <div class="editor" id="c-editor">
+        <div class="frame"><img id="c-foto" alt="Foto que se está editando"></div>
+
+        <section class="panel">
+          <div class="panel-cabeza">
+            <div class="navegador">
+              <button class="flecha" type="button" id="c-anterior" aria-label="Foto anterior">‹</button>
+              <span class="tag" id="c-posicion"></span>
+              <button class="flecha" type="button" id="c-siguiente" aria-label="Foto siguiente">›</button>
+            </div>
+            <div class="badges">
+              <span class="badge-fuera" id="c-badge-fuera" hidden>Fuera del juego</span>
+              <span class="badge-lista" id="c-badge" hidden>✓ Lista</span>
+            </div>
+          </div>
+          <span class="sub" id="c-sub"></span>
+          <p class="nota">Derecha e izquierda son <b>de la persona de la foto</b>.</p>
+          <div class="respuestas" id="c-respuestas"></div>
+          <div class="acciones">
+            <button class="primary" type="button" id="c-listo">Listo con esta foto</button>
+            <p class="error" id="c-error" hidden>Marcá al menos una respuesta para terminar esta foto.</p>
+            <div class="acciones-foto">
+              <button class="link" type="button" id="c-excluir">Sacar esta foto del juego</button> ·
+              <button class="link peligro" type="button" id="c-quitar">Quitar de la trivia</button>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <!-- Después de terminar una foto, si no quedan pendientes -->
+      <div class="terminada" id="c-terminada" hidden>
+        <div class="check" aria-hidden="true">
+          <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>
+        </div>
+        <h2>Foto lista</h2>
+        <p id="t-resumen"></p>
+        <p class="pregunta-mas">¿Querés agregar más fotos?</p>
+        <div class="botones-fila">
+          <button class="primary" type="button" data-agregar="una">Agregar una foto</button>
+          <button class="secondary" type="button" data-agregar="varias">Agregar varias fotos</button>
+        </div>
+        <button class="link solo-compu" type="button" data-agregar="carpeta">o elegí una carpeta entera</button>
+        <div class="separador"></div>
+        <p>¿Ya cargaste todo? Terminá la trivia para poder jugarla.</p>
+        <div class="botones-fila">
+          <button class="secondary chico" type="button" id="t-terminar">Terminar trivia</button>
+        </div>
+        <button class="link" type="button" id="t-revisar">Revisar las fotos</button>
+      </div>
+
+      <!-- Administrar fotos: elegir cuáles entran en este juego -->
+      <div class="vista" id="c-galeria" hidden>
+        <div class="galeria-cabeza">
+          <div>
+            <h2>Administrar fotos</h2>
+            <p>Elegí qué fotos entran en este juego. Las que sacás del juego conservan sus respuestas y las podés volver a incluir cuando quieras.</p>
+          </div>
+          <button class="secondary chico" type="button" id="g-volver">Volver al editor</button>
+        </div>
+        <div class="galeria-filtros">
+          <span>Seleccionar:</span>
+          <button class="link" type="button" data-sel="todas">todas</button> ·
+          <button class="link" type="button" data-sel="ninguna">ninguna</button> ·
+          <button class="link" type="button" data-sel="listas">listas</button> ·
+          <button class="link" type="button" data-sel="pendientes">pendientes</button> ·
+          <button class="link" type="button" data-sel="fuera">fuera del juego</button>
+        </div>
+        <div class="galeria" id="g-grilla" aria-label="Todas las fotos de la trivia"></div>
+        <div class="seleccion-barra">
+          <span class="cuenta" id="g-cuenta"></span>
+          <div class="botones-fila">
+            <button class="secondary chico" type="button" id="g-excluir">Sacar del juego</button>
+            <button class="secondary chico" type="button" id="g-incluir">Volver a incluir</button>
+            <button class="secondary chico peligro" type="button" id="g-quitar">Quitar de la trivia</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="vista" id="c-tira-zona">
+        <div class="tira-cabeza">
+          <div class="leyenda">
+            <span><i class="muestra lista"></i> Lista</span>
+            <span><i class="muestra"></i> Pendiente</span>
+            <span><i class="muestra fuera"></i> Fuera del juego</span>
+          </div>
+          <span>
+            <button class="link" type="button" data-agregar="una">Agregar una foto</button> ·
+            <button class="link" type="button" data-agregar="varias">Agregar varias</button><span class="solo-compu"> ·
+            <button class="link" type="button" data-agregar="carpeta">Agregar carpeta</button></span>
+          </span>
+        </div>
+        <div class="tira" id="c-tira" aria-label="Fotos de la trivia"></div>
+        <footer class="solo-compu">
+          <span>Atajos: <kbd>←</kbd> <kbd>→</kbd> cambiar de foto · <kbd>Enter</kbd> listo con esta foto</span>
+        </footer>
+      </div>
+    </div>
+
+    <input type="file" id="in-una" accept="image/*" hidden>
+    <input type="file" id="in-varias" accept="image/*" multiple hidden>
+    <input type="file" id="in-carpeta" webkitdirectory directory multiple hidden>
+  </section>
+
+  <!-- ============ PANEL DE JUEGO ============ -->
+  <section class="vista" id="vista-juego" hidden>
+    <header class="barra">
+      <div class="barra-izq">
+        <button class="link" type="button" data-ir="inicio">← Menú</button>
+        <span class="modo-pill">Juego</span>
+        <span class="nombre-juego" id="j-nombre"></span>
+      </div>
+    </header>
+
+    <div class="juego">
+      <div class="frame">
+        <img id="j-foto" alt="">
+        <div class="empty" id="j-vacio">
+          <svg width="56" height="56" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M32 14c6 7 6 21 0 30c-6-9-6-23 0-30z"/>
+            <path d="M32 44c-4-9-12-15-22-16c1 10 9 16 22 16z"/>
+            <path d="M32 44c4-9 12-15 22-16c-1 10-9 16-22 16z"/>
+            <path d="M14 51h36"/>
+          </svg>
+          <p id="j-vacio-texto">Apretá el botón para ver una postura.</p>
+        </div>
+      </div>
+
+      <section class="panel" aria-live="polite">
+        <span class="tag" id="j-etiqueta">Cómo se juega</span>
+        <p class="pregunta instruccion" id="j-pregunta"></p>
+        <div class="acciones">
+          <button class="secondary" id="j-otra-pregunta" type="button" hidden>Otra pregunta</button>
+          <button class="primary" id="j-otra-postura" type="button">Mostrar postura al azar</button>
+        </div>
+      </section>
+    </div>
+
+    <footer class="solo-compu">
+      <span>Atajos: <kbd>Espacio</kbd> otra postura · <kbd>Enter</kbd> otra pregunta</span>
+    </footer>
+  </section>
+
+</main>
+
+<dialog id="dialogo">
+  <h2 id="d-titulo"></h2>
+  <p id="d-texto"></p>
+  <div id="d-campo-zona" hidden>
+    <input type="text" id="d-campo" maxlength="60" aria-labelledby="d-titulo">
+    <p class="error" id="d-error" hidden></p>
+  </div>
+  <div class="botones-fila" id="d-botones"></div>
+</dialog>
+<div class="aviso" id="aviso" role="status"></div>
+<input type="file" id="in-trivia" hidden>
+
+<script>
+// ================= Preguntas y respuestas fijas =================
+const PARTES = [
+  { id: "tronco",           nombre: "el tronco",           corto: "Tronco" },
+  { id: "brazo-derecho",    nombre: "el brazo derecho",    corto: "Brazo derecho" },
+  { id: "brazo-izquierdo",  nombre: "el brazo izquierdo",  corto: "Brazo izquierdo" },
+  { id: "pierna-derecha",   nombre: "la pierna derecha",   corto: "Pierna derecha" },
+  { id: "pierna-izquierda", nombre: "la pierna izquierda", corto: "Pierna izquierda" },
+];
+const CONCEPTOS = [
+  { id: "postura",  nombre: "postura",  titulo: "Postura",  opciones: ["1", "2", "3", "4", "5"] },
+  { id: "posicion", nombre: "posición", titulo: "Posición", opciones: ["A", "B", "C", "D", "E"] },
+];
+// 10 preguntas: "¿En qué <concepto> se encuentra <parte>?"
+const PREGUNTAS = PARTES.flatMap(parte =>
+  CONCEPTOS.map(concepto => ({ clave: parte.id + "." + concepto.id, parte, concepto })));
+
+// ================= Utilidades =================
+const $ = id => document.getElementById(id);
+
+function mezclar(arr) {
+  for (let i = arr.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+  return arr;
+}
+function crear(tag, clase, texto) {
+  const e = document.createElement(tag);
+  if (clase) e.className = clase;
+  if (texto != null) e.textContent = texto;
+  return e;
+}
+function nuevoId() {
+  return Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+}
+function plural(n, singular, pluralTexto) {
+  return n + " " + (n === 1 ? singular : pluralTexto);
+}
+// Pide al navegador que no borre los datos guardados si le falta espacio (sobre todo en celulares).
+function pedirPersistencia() {
+  try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch (e) {}
+}
+function esImagen(f) {
+  return (f.type && f.type.startsWith("image/")) || /\.(jpe?g|png|gif|webp|bmp|avif)$/i.test(f.name);
+}
+let avisoTimer;
+function aviso(texto) {
+  const a = $("aviso");
+  a.textContent = texto;
+  a.classList.add("ver");
+  clearTimeout(avisoTimer);
+  avisoTimer = setTimeout(() => a.classList.remove("ver"), 2600);
+}
+// Diálogo general: varias opciones y, opcionalmente, un campo de texto.
+// Devuelve el valor de la opción elegida (o { valor, texto } si hay campo).
+function elegir({ titulo, texto, opciones, campo, tono }) {
+  const d = $("dialogo");
+  d.className = tono ? "tono-" + tono : "";
+  $("d-titulo").textContent = titulo;
+  $("d-texto").textContent = texto || "";
+  $("d-texto").hidden = !texto;
+  const input = $("d-campo"), error = $("d-error");
+  $("d-campo-zona").hidden = !campo;
+  error.hidden = true;
+  if (campo) {
+    input.value = campo.valor || "";
+    input.placeholder = campo.placeholder || "";
+  }
+  return new Promise(resolver => {
+    const cerrar = valor => { d.close(); resolver(valor); };
+    const botones = opciones.map(o => {
+      const b = crear("button", (o.estilo || "secondary") + " chico", o.texto);
+      b.type = "button";
+      b.onclick = () => {
+        if (!campo) return cerrar(o.valor);
+        const t = input.value.trim();
+        if (o.valor !== null && !t) {
+          error.textContent = campo.error || "Completá este campo.";
+          error.hidden = false;
+          input.focus();
+          return;
+        }
+        cerrar({ valor: o.valor, texto: t });
+      };
+      return b;
+    });
+    $("d-botones").replaceChildren(...botones);
+    d.oncancel = e => { e.preventDefault(); cerrar(campo ? { valor: null } : null); };
+    input.oninput = () => { error.hidden = true; };
+    input.onkeydown = e => {
+      if (e.key === "Enter") { e.preventDefault(); botones[botones.length - 1].click(); }
+    };
+    d.showModal();
+    if (campo) { input.focus(); input.select(); }
+  });
+}
+function confirmar({ titulo, texto, si = "Aceptar", no = "Cancelar", tono }) {
+  const opciones = [];
+  if (no) opciones.push({ valor: false, texto: no });
+  opciones.push({ valor: true, texto: si, estilo: "primary" });
+  return elegir({ titulo, texto, opciones, tono }).then(v => v === true);
+}
+async function pedirTexto({ titulo, texto, valor, placeholder, si, error, tono }) {
+  const r = await elegir({
+    titulo, texto, tono,
+    campo: { valor, placeholder, error },
+    opciones: [{ valor: null, texto: "Cancelar" }, { valor: "ok", texto: si, estilo: "primary" }],
+  });
+  return r && r.valor ? r.texto : null;
+}
+
+// ================= Guardado en el navegador (IndexedDB) =================
+let db = null;
+function abrirDB() {
+  return new Promise((ok, mal) => {
+    if (!("indexedDB" in window)) return mal(new Error("sin IndexedDB"));
+    const r = indexedDB.open("yoga-trivia", 1);
+    r.onupgradeneeded = () => {
+      const d = r.result;
+      if (!d.objectStoreNames.contains("fotos")) d.createObjectStore("fotos", { keyPath: "id" });
+      if (!d.objectStoreNames.contains("meta")) d.createObjectStore("meta");
+    };
+    r.onsuccess = () => ok(r.result);
+    r.onerror = () => mal(r.error);
+  });
+}
+function operar(almacen, modo, fn) {
+  return new Promise((ok, mal) => {
+    if (!db) return ok(undefined);
+    const t = db.transaction(almacen, modo);
+    const pedido = fn(t.objectStore(almacen));
+    t.oncomplete = () => ok(pedido && pedido.result);
+    t.onerror = () => mal(t.error);
+    t.onabort = () => mal(t.error);
+  });
+}
+const guardarFotos = fotos => operar("fotos", "readwrite", s => { fotos.forEach(f => s.put(f)); })
+  .catch(() => aviso("No se pudo guardar el cambio en este navegador."));
+const borrarFoto = id => operar("fotos", "readwrite", s => s.delete(id)).catch(() => {});
+const guardarEstadoTrivia = () => operar("meta", "readwrite", s => s.put(estado.trivia, "estado")).catch(() => {});
+
+// ================= Estado general =================
+const estado = {
+  // Cada foto: { id, nombre, tamano, blob, orden, lista, excluida, respuestas: { "tronco.postura": "3", ... } }
+  // lista: el creador terminó esa foto · excluida: está fuera del juego (conserva sus respuestas)
+  fotos: [],
+  nombre: "",               // nombre de la trivia (se pide al exportar)
+  trivia: "borrador",       // "borrador" | "lista" (terminada, se puede jugar)
+  indice: 0,                // foto abierta en el creador
+  pantalla: "editor",       // creador: "editor" | "terminada" | "galeria"
+  vista: "inicio",
+};
+const urls = new Map();
+function urlDe(f) {
+  if (!urls.has(f.id)) urls.set(f.id, URL.createObjectURL(f.blob));
+  return urls.get(f.id);
+}
+function contar(f) { return PREGUNTAS.filter(p => f.respuestas[p.clave]).length; }
+// Las fotos fuera del juego no cuentan como listas ni como pendientes.
+function resumen() {
+  const incluidas = estado.fotos.filter(f => !f.excluida);
+  const listas = incluidas.filter(f => f.lista).length;
+  return {
+    total: estado.fotos.length,
+    incluidas: incluidas.length,
+    listas,
+    pendientes: incluidas.length - listas,
+    fuera: estado.fotos.length - incluidas.length,
+  };
+}
+function marcarBorrador() {
+  if (estado.trivia !== "borrador") {
+    estado.trivia = "borrador";
+    guardarEstadoTrivia();
+  }
+}
+
+// ================= Navegación entre vistas =================
+function irA(vista) {
+  for (const v of ["inicio", "creador", "juego"]) $("vista-" + v).hidden = v !== vista;
+  document.body.className = "modo-" + vista;
+  estado.vista = vista;
+  if (vista === "inicio") renderInicio();
+  if (vista === "creador") renderCreador();
+  if (vista === "juego") iniciarJuego();
+  window.scrollTo(0, 0);
+}
+document.addEventListener("click", e => {
+  const b = e.target.closest("button");
+  if (!b) return;
+  if (b.dataset.ir) irA(b.dataset.ir);
+  // Tras un clic con el mouse se quita el foco, para que los atajos de teclado sigan andando.
+  if (e.detail > 0) b.blur();
+});
+
+// ================= Menú inicial =================
+function renderInicio() {
+  const r = resumen();
+  const titulo = estado.nombre ? "«" + estado.nombre + "» · " : "";
+  $("estado-creador").textContent = r.total === 0
+    ? "Todavía no hay fotos cargadas."
+    : titulo + plural(r.total, "foto", "fotos") + " · " + plural(r.listas, "lista", "listas") +
+      (r.pendientes ? " · " + plural(r.pendientes, "pendiente", "pendientes") : "") +
+      (r.fuera ? " · " + r.fuera + " fuera del juego" : "") +
+      (estado.trivia === "lista" ? " · trivia terminada" : " · en edición");
+
+  const sePuedeJugar = estado.trivia === "lista" && r.listas > 0;
+  $("btn-jugar").disabled = !sePuedeJugar;
+  $("estado-juego").textContent = sePuedeJugar
+    ? "Trivia lista: " + titulo + plural(r.listas, "foto", "fotos") + " para jugar."
+    : r.total === 0
+      ? "Primero armá una trivia en el panel de creador."
+      : "Hay cambios sin terminar. Entrá al creador y apretá “Terminar trivia” para poder jugar.";
+}
+
+// ================= Panel de creador =================
+function construirRespuestas() {
+  const cont = $("c-respuestas");
+  cont.append(crear("span", "cab cab-vacia", ""));
+  CONCEPTOS.forEach(c => cont.append(crear("span", "cab", c.titulo)));
+  for (const parte of PARTES) {
+    cont.append(crear("span", "parte", parte.corto));
+    for (const c of CONCEPTOS) {
+      const grupo = crear("div", "opciones");
+      grupo.setAttribute("role", "group");
+      grupo.setAttribute("aria-label", c.titulo + " de " + parte.nombre);
+      for (const v of c.opciones) {
+        const b = crear("button", "opt", v);
+        b.type = "button";
+        b.dataset.clave = parte.id + "." + c.id;
+        b.dataset.valor = v;
+        b.setAttribute("aria-pressed", "false");
+        grupo.append(b);
+      }
+      cont.append(grupo);
+    }
+  }
+}
+
+function fotoActual() { return estado.fotos[estado.indice]; }
+
+function renderCreador() {
+  $("c-alerta").hidden = !!db;
+  const hay = estado.fotos.length > 0;
+  $("c-vacio").hidden = hay;
+  $("c-trabajo").hidden = !hay;
+  $("btn-terminar").hidden = !hay;
+  $("c-sub-barra").hidden = !hay;
+  actualizarNombre();
+  if (!hay) return;
+  estado.indice = Math.min(Math.max(estado.indice, 0), estado.fotos.length - 1);
+  renderTira();
+  actualizarResumen();
+  if (estado.pantalla === "terminada") mostrarTerminada();
+  else if (estado.pantalla === "galeria") mostrarGaleria();
+  else mostrarEditor();
+}
+
+function actualizarResumen() {
+  const r = resumen();
+  $("c-resumen").textContent = r.listas + " de " + plural(r.incluidas, "foto lista", "fotos listas") +
+    (r.fuera ? " · " + r.fuera + " fuera del juego" : "");
+}
+
+// Muestra una sola de las tres pantallas del creador.
+function mostrarPantalla(nombre) {
+  estado.pantalla = nombre;
+  $("c-editor").hidden = nombre !== "editor";
+  $("c-terminada").hidden = nombre !== "terminada";
+  $("c-galeria").hidden = nombre !== "galeria";
+  $("c-tira-zona").hidden = nombre === "galeria";
+  $("btn-administrar").hidden = nombre === "galeria" || !estado.fotos.length;
+}
+
+function mostrarEditor() {
+  mostrarPantalla("editor");
+  mostrarFotoCreador();
+}
+
+function mostrarTerminada() {
+  mostrarPantalla("terminada");
+  const r = resumen();
+  $("t-resumen").textContent = "Tu trivia tiene " + plural(r.listas, "foto lista", "fotos listas") + ".";
+  document.querySelectorAll(".miniatura.actual").forEach(m => m.classList.remove("actual"));
+}
+
+function mostrarFotoCreador() {
+  const f = fotoActual();
+  const n = estado.fotos.length;
+  const img = $("c-foto");
+  img.classList.remove("visible");
+  img.onload = () => img.classList.add("visible");
+  img.src = urlDe(f);
+  $("c-posicion").textContent = "Foto " + (estado.indice + 1) + " de " + n;
+  $("c-anterior").hidden = $("c-siguiente").hidden = n === 1;
+  $("c-anterior").disabled = estado.indice === 0;
+  $("c-siguiente").disabled = estado.indice === n - 1;
+  $("c-error").hidden = true;
+  actualizarRespuestas();
+  document.querySelectorAll(".miniatura.actual").forEach(m => m.classList.remove("actual"));
+  const mini = $("c-tira").children[estado.indice];
+  if (mini) {
+    mini.classList.add("actual");
+    mini.scrollIntoView({ block: "nearest", inline: "nearest" });
+  }
+}
+
+function actualizarRespuestas() {
+  const f = fotoActual();
+  document.querySelectorAll("#c-respuestas .opt").forEach(b => {
+    b.setAttribute("aria-pressed", String(f.respuestas[b.dataset.clave] === b.dataset.valor));
+  });
+  $("c-sub").textContent = f.nombre + " · " + contar(f) + " de " + PREGUNTAS.length + " respuestas";
+  $("c-badge").hidden = !f.lista;
+  $("c-badge-fuera").hidden = !f.excluida;
+  $("c-excluir").textContent = f.excluida ? "Volver a incluir en el juego" : "Sacar esta foto del juego";
+}
+
+function descripcionFoto(f, i) {
+  return "Foto " + (i + 1) + (f.lista ? ", lista" : ", pendiente") + (f.excluida ? ", fuera del juego" : "");
+}
+
+function renderTira() {
+  $("c-tira").replaceChildren(...estado.fotos.map((f, i) => {
+    const b = crear("button", "miniatura" + (f.lista ? " lista" : "") + (f.excluida ? " fuera" : ""));
+    b.type = "button";
+    b.dataset.indice = i;
+    b.setAttribute("aria-label", descripcionFoto(f, i));
+    const im = crear("img");
+    im.src = urlDe(f);
+    im.alt = "";
+    im.loading = "lazy";
+    b.append(im);
+    return b;
+  }));
+}
+
+function actualizarMiniatura(i) {
+  const m = $("c-tira").children[i];
+  const f = estado.fotos[i];
+  if (!m || !f) return;
+  m.classList.toggle("lista", !!f.lista);
+  m.classList.toggle("fuera", !!f.excluida);
+  m.setAttribute("aria-label", descripcionFoto(f, i));
+}
+
+function irAFoto(i) {
+  if (i < 0 || i >= estado.fotos.length) return;
+  estado.indice = i;
+  mostrarEditor();
+}
+
+$("c-respuestas").addEventListener("click", e => {
+  const b = e.target.closest(".opt");
+  if (!b) return;
+  const f = fotoActual();
+  const { clave, valor } = b.dataset;
+  if (f.respuestas[clave] === valor) delete f.respuestas[clave]; // tocar de nuevo la borra
+  else f.respuestas[clave] = valor;
+  if (f.lista && contar(f) === 0) f.lista = false;               // sin respuestas deja de estar lista
+  guardarFotos([f]);
+  marcarBorrador();
+  $("c-error").hidden = true;
+  actualizarRespuestas();
+  actualizarMiniatura(estado.indice);
+  actualizarResumen();
+});
+
+// "Listo con esta foto": la marca como terminada y sigue con la próxima pendiente.
+// Si no quedan pendientes, ofrece agregar más fotos o terminar la trivia.
+function listoConFoto() {
+  const f = fotoActual();
+  if (contar(f) === 0) { $("c-error").hidden = false; return; }
+  f.lista = true;
+  guardarFotos([f]);
+  marcarBorrador();
+  actualizarMiniatura(estado.indice);
+  actualizarResumen();
+
+  const n = estado.fotos.length;
+  let proxima = -1;
+  for (let k = 1; k < n; k++) {
+    const i = (estado.indice + k) % n;
+    if (!estado.fotos[i].lista && !estado.fotos[i].excluida) { proxima = i; break; }
+  }
+  if (proxima >= 0) {
+    const quedan = resumen().pendientes;
+    irAFoto(proxima);
+    aviso("Foto lista. " + (quedan === 1 ? "Queda 1 foto pendiente." : "Quedan " + quedan + " fotos pendientes."));
+  } else {
+    mostrarTerminada();
+  }
+}
+$("c-listo").addEventListener("click", listoConFoto);
+
+$("c-tira").addEventListener("click", e => {
+  const m = e.target.closest(".miniatura");
+  if (m) irAFoto(Number(m.dataset.indice));
+});
+$("c-anterior").addEventListener("click", () => irAFoto(estado.indice - 1));
+$("c-siguiente").addEventListener("click", () => irAFoto(estado.indice + 1));
+$("t-revisar").addEventListener("click", () => mostrarEditor());
+
+$("c-quitar").addEventListener("click", async () => {
+  const ok = await confirmar({
+    titulo: "¿Quitar esta foto?",
+    texto: "La foto y sus respuestas se sacan de la trivia. El archivo original no se toca.",
+    si: "Quitar foto",
+    no: "Cancelar",
+  });
+  if (!ok) return;
+  const [f] = estado.fotos.splice(estado.indice, 1);
+  await borrarFoto(f.id);
+  if (urls.has(f.id)) { URL.revokeObjectURL(urls.get(f.id)); urls.delete(f.id); }
+  marcarBorrador();
+  estado.pantalla = "editor";
+  renderCreador();
+  aviso("Foto quitada de la trivia.");
+});
+
+// Sacar del juego / volver a incluir la foto abierta (conserva sus respuestas).
+$("c-excluir").addEventListener("click", () => {
+  const f = fotoActual();
+  f.excluida = !f.excluida;
+  guardarFotos([f]);
+  marcarBorrador();
+  actualizarRespuestas();
+  actualizarMiniatura(estado.indice);
+  actualizarResumen();
+  aviso(f.excluida ? "Foto fuera del juego. Sus respuestas quedan guardadas." : "Foto incluida de nuevo en el juego.");
+});
+
+// ---------- Administrar fotos ----------
+const seleccion = new Set();
+
+function mostrarGaleria() {
+  mostrarPantalla("galeria");
+  renderGaleria();
+  window.scrollTo(0, 0);
+}
+
+function renderGaleria() {
+  for (const id of [...seleccion]) if (!estado.fotos.some(f => f.id === id)) seleccion.delete(id);
+  $("g-grilla").replaceChildren(...estado.fotos.map((f, i) => {
+    const b = crear("button", "g-item" + (f.lista ? " lista" : "") + (f.excluida ? " fuera" : ""));
+    b.type = "button";
+    b.dataset.id = f.id;
+    b.setAttribute("aria-pressed", String(seleccion.has(f.id)));
+    b.setAttribute("aria-label", descripcionFoto(f, i));
+    const im = crear("img");
+    im.src = urlDe(f);
+    im.alt = "";
+    im.loading = "lazy";
+    const marca = crear("span", "g-marca", seleccion.has(f.id) ? "✓" : "");
+    const etiqueta = crear("span", "g-estado",
+      f.excluida ? "Fuera del juego" : f.lista ? "✓ Lista" : "Pendiente");
+    b.append(im, marca, etiqueta);
+    return b;
+  }));
+  actualizarBarraSeleccion();
+}
+
+function actualizarBarraSeleccion() {
+  const n = seleccion.size;
+  $("g-cuenta").textContent = n === 0 ? "Tocá las fotos para elegirlas"
+    : plural(n, "foto seleccionada", "fotos seleccionadas");
+  const elegidas = estado.fotos.filter(f => seleccion.has(f.id));
+  $("g-excluir").disabled = !elegidas.some(f => !f.excluida);
+  $("g-incluir").disabled = !elegidas.some(f => f.excluida);
+  $("g-quitar").disabled = n === 0;
+}
+
+$("g-grilla").addEventListener("click", e => {
+  const b = e.target.closest(".g-item");
+  if (!b) return;
+  const id = b.dataset.id;
+  if (seleccion.has(id)) seleccion.delete(id); else seleccion.add(id);
+  const marcada = seleccion.has(id);
+  b.setAttribute("aria-pressed", String(marcada));
+  b.querySelector(".g-marca").textContent = marcada ? "✓" : "";
+  actualizarBarraSeleccion();
+});
+
+document.querySelectorAll("[data-sel]").forEach(b => b.addEventListener("click", () => {
+  const criterio = {
+    todas: () => true,
+    ninguna: () => false,
+    listas: f => f.lista && !f.excluida,
+    pendientes: f => !f.lista && !f.excluida,
+    fuera: f => f.excluida,
+  }[b.dataset.sel];
+  seleccion.clear();
+  estado.fotos.filter(criterio).forEach(f => seleccion.add(f.id));
+  renderGaleria();
+}));
+
+function cambiarInclusion(excluir) {
+  const cambiadas = estado.fotos.filter(f => seleccion.has(f.id) && !!f.excluida !== excluir);
+  if (!cambiadas.length) return;
+  cambiadas.forEach(f => { f.excluida = excluir; });
+  guardarFotos(cambiadas);
+  marcarBorrador();
+  seleccion.clear();
+  renderGaleria();
+  renderTira();
+  actualizarResumen();
+  aviso(excluir
+    ? plural(cambiadas.length, "foto quedó", "fotos quedaron") + " fuera del juego."
+    : plural(cambiadas.length, "foto volvió", "fotos volvieron") + " al juego.");
+}
+$("g-excluir").addEventListener("click", () => cambiarInclusion(true));
+$("g-incluir").addEventListener("click", () => cambiarInclusion(false));
+
+$("g-quitar").addEventListener("click", async () => {
+  const elegidas = estado.fotos.filter(f => seleccion.has(f.id));
+  if (!elegidas.length) return;
+  const ok = await confirmar({
+    titulo: elegidas.length === 1 ? "¿Quitar 1 foto de la trivia?" : "¿Quitar " + elegidas.length + " fotos de la trivia?",
+    texto: "Se borran de la trivia junto con sus respuestas. Si solo querés que no salgan en este juego, usá “Sacar del juego”. Los archivos originales no se tocan.",
+    si: "Quitar de la trivia",
+    no: "Cancelar",
+  });
+  if (!ok) return;
+  const ids = new Set(elegidas.map(f => f.id));
+  estado.fotos = estado.fotos.filter(f => !ids.has(f.id));
+  await operar("fotos", "readwrite", s => { ids.forEach(id => s.delete(id)); }).catch(() => {});
+  ids.forEach(id => { if (urls.has(id)) { URL.revokeObjectURL(urls.get(id)); urls.delete(id); } });
+  seleccion.clear();
+  marcarBorrador();
+  if (!estado.fotos.length) estado.pantalla = "editor";
+  renderCreador();
+  aviso(plural(elegidas.length, "foto quitada", "fotos quitadas") + " de la trivia.");
+});
+
+$("btn-administrar").addEventListener("click", () => { seleccion.clear(); mostrarGaleria(); });
+$("g-volver").addEventListener("click", () => { seleccion.clear(); renderTira(); mostrarEditor(); });
+
+// Agregar fotos: de a una, varias, una carpeta, o arrastrándolas.
+const ENTRADAS = { una: "in-una", varias: "in-varias", carpeta: "in-carpeta" };
+document.querySelectorAll("[data-agregar]").forEach(b => b.addEventListener("click", () => {
+  $(ENTRADAS[b.dataset.agregar]).click();
+}));
+for (const id of Object.values(ENTRADAS)) {
+  $(id).addEventListener("change", e => {
+    const archivos = [...e.target.files];
+    e.target.value = "";
+    agregarArchivos(archivos);
+  });
+}
+
+async function agregarArchivos(archivos) {
+  const imagenes = archivos.filter(esImagen).sort((a, b) => a.name.localeCompare(b.name));
+  if (!imagenes.length) { aviso("No encontré imágenes en lo que elegiste."); return; }
+  const ya = new Set(estado.fotos.map(f => f.nombre + "|" + f.tamano));
+  let orden = estado.fotos.reduce((m, f) => Math.max(m, f.orden), 0) + 1;
+  const nuevas = [];
+  for (const a of imagenes) {
+    const firma = a.name + "|" + a.size;
+    if (ya.has(firma)) continue;
+    ya.add(firma);
+    nuevas.push({ id: nuevoId(), nombre: a.name, tamano: a.size, blob: a, orden: orden++, lista: false, excluida: false, respuestas: {} });
+  }
+  const repetidas = imagenes.length - nuevas.length;
+  if (!nuevas.length) { aviso(repetidas === 1 ? "Esa foto ya estaba cargada." : "Esas fotos ya estaban cargadas."); return; }
+  pedirPersistencia();
+  await guardarFotos(nuevas);
+  const primeraNueva = estado.fotos.length;
+  estado.fotos.push(...nuevas);
+  estado.indice = primeraNueva;
+  estado.pantalla = "editor";
+  marcarBorrador();
+  renderCreador();
+  aviso((nuevas.length === 1 ? "Se agregó 1 foto" : "Se agregaron " + nuevas.length + " fotos") +
+        (repetidas ? " (" + (repetidas === 1 ? "1 ya estaba" : repetidas + " ya estaban") + ")." : "."));
+}
+
+const vistaCreador = $("vista-creador");
+vistaCreador.addEventListener("dragover", e => { e.preventDefault(); vistaCreador.classList.add("arrastrando"); });
+vistaCreador.addEventListener("dragleave", e => {
+  if (!vistaCreador.contains(e.relatedTarget)) vistaCreador.classList.remove("arrastrando");
+});
+vistaCreador.addEventListener("drop", e => {
+  e.preventDefault();
+  vistaCreador.classList.remove("arrastrando");
+  agregarArchivos([...e.dataTransfer.files]);
+});
+
+// "Terminar trivia": deja la trivia lista para jugar y vuelve al menú.
+async function terminarTrivia() {
+  const r = resumen();
+  if (r.listas === 0) {
+    await confirmar({
+      titulo: "Todavía no hay fotos listas",
+      texto: "Marcá las respuestas de al menos una foto y apretá “Listo con esta foto”.",
+      si: "Entendido",
+      no: null,
+    });
+    return;
+  }
+  if (r.pendientes) {
+    const ok = await confirmar({
+      titulo: "¿Terminar la trivia?",
+      texto: "Tenés " + plural(r.listas, "foto lista", "fotos listas") + " y " +
+             plural(r.pendientes, "pendiente", "pendientes") +
+             ". Las fotos pendientes no entran al juego hasta que las termines.",
+      si: "Terminar trivia",
+      no: "Seguir editando",
+    });
+    if (!ok) return;
+  }
+  estado.trivia = "lista";
+  await guardarEstadoTrivia();
+  estado.pantalla = "editor";
+  irA("inicio");
+  aviso("Trivia lista para jugar.");
+}
+$("btn-terminar").addEventListener("click", terminarTrivia);
+$("t-terminar").addEventListener("click", terminarTrivia);
+
+// ================= Nombre de la trivia =================
+function actualizarNombre() {
+  const b = $("c-nombre-trivia");
+  b.textContent = estado.nombre ? estado.nombre + " ✎" : "Ponerle nombre";
+  b.classList.toggle("vacio", !estado.nombre);
+  $("j-nombre").textContent = estado.nombre;
+}
+function cambiarNombre(nombre) {
+  estado.nombre = nombre;
+  actualizarNombre();
+  return operar("meta", "readwrite", s => s.put(nombre, "nombre")).catch(() => {});
+}
+$("c-nombre-trivia").addEventListener("click", async () => {
+  const n = await pedirTexto({
+    titulo: "Nombre de la trivia",
+    texto: "Se muestra en el menú y en el juego, y se usa como nombre del archivo al exportar.",
+    valor: estado.nombre,
+    placeholder: "Por ejemplo: Yoga nivel 1",
+    si: "Guardar",
+    error: "Escribí un nombre para la trivia.",
+    tono: "creador",
+  });
+  if (n !== null) { await cambiarNombre(n); aviso("Nombre guardado."); }
+});
+
+// ================= Exportar e importar =================
+// Archivo .yogatrivia: "YOGATRIVIA" + versión (1 byte) + largo de la cabecera (4 bytes)
+// + cabecera JSON (nombre, estado, respuestas de cada foto) + las fotos una detrás de otra.
+const MAGIA = "YOGATRIVIA";
+const FORMATO = 1;
+const OPCIONES_VALIDAS = new Map(PREGUNTAS.map(p => [p.clave, p.concepto.opciones]));
+
+function limpiarRespuestas(r) {
+  const out = {};
+  if (r && typeof r === "object") {
+    for (const [clave, valor] of Object.entries(r)) {
+      const v = String(valor);
+      if (OPCIONES_VALIDAS.has(clave) && OPCIONES_VALIDAS.get(clave).includes(v)) out[clave] = v;
+    }
+  }
+  return out;
+}
+
+function armarArchivo() {
+  const cabecera = {
+    app: "Yoga Trivia",
+    formato: FORMATO,
+    nombre: estado.nombre,
+    exportada: new Date().toISOString(),
+    terminada: estado.trivia === "lista",
+    fotos: estado.fotos.map(f => ({
+      nombre: f.nombre,
+      tipo: f.blob.type || "image/jpeg",
+      bytes: f.blob.size,
+      lista: !!f.lista,
+      excluida: !!f.excluida,
+      respuestas: f.respuestas,
+    })),
+  };
+  const json = new TextEncoder().encode(JSON.stringify(cabecera));
+  const largo = new Uint8Array(4);
+  new DataView(largo.buffer).setUint32(0, json.length, true);
+  return new Blob(
+    [new TextEncoder().encode(MAGIA), new Uint8Array([FORMATO]), largo, json, ...estado.fotos.map(f => f.blob)],
+    { type: "application/octet-stream" });
+}
+
+async function leerArchivo(archivo) {
+  const buf = await archivo.arrayBuffer();
+  const bytes = new Uint8Array(buf);
+  const inicio = MAGIA.length + 5;
+  if (buf.byteLength < inicio || new TextDecoder().decode(bytes.subarray(0, MAGIA.length)) !== MAGIA) {
+    throw new Error("no-es-trivia");
+  }
+  if (bytes[MAGIA.length] > FORMATO) throw new Error("version-nueva");
+  const largo = new DataView(buf).getUint32(MAGIA.length + 1, true);
+  if (inicio + largo > buf.byteLength) throw new Error("danado");
+  let cab;
+  try { cab = JSON.parse(new TextDecoder().decode(bytes.subarray(inicio, inicio + largo))); }
+  catch { throw new Error("danado"); }
+  if (!cab || !Array.isArray(cab.fotos)) throw new Error("danado");
+
+  let pos = inicio + largo;
+  const fotos = [];
+  for (const c of cab.fotos) {
+    const n = Number(c.bytes);
+    if (!Number.isInteger(n) || n <= 0 || pos + n > buf.byteLength) throw new Error("danado");
+    const tipo = typeof c.tipo === "string" && c.tipo.startsWith("image/") ? c.tipo : "image/jpeg";
+    const blob = new Blob([buf.slice(pos, pos + n)], { type: tipo });
+    pos += n;
+    const respuestas = limpiarRespuestas(c.respuestas);
+    fotos.push({
+      nombre: String(c.nombre || "foto").slice(0, 200),
+      tamano: n,
+      blob,
+      lista: !!c.lista && Object.keys(respuestas).length > 0,
+      excluida: !!c.excluida,
+      respuestas,
+    });
+  }
+  return {
+    nombre: typeof cab.nombre === "string" ? cab.nombre.trim().slice(0, 60) : "",
+    terminada: !!cab.terminada,
+    fotos,
+  };
+}
+
+function nombreDeArchivo(nombre) {
+  return nombre.replace(/[\\/:*?"<>|]+/g, "").replace(/\s+/g, " ").trim() || "Trivia";
+}
+
+function descargar(blob, nombreArchivo) {
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = nombreArchivo;
+  document.body.append(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 30000);
+}
+
+async function exportarTrivia() {
+  if (!estado.fotos.length) { aviso("Todavía no hay fotos para exportar."); return; }
+  const nombre = await pedirTexto({
+    titulo: "Exportar trivia",
+    texto: "Se guarda un archivo con todas las fotos, sus respuestas y su estado. Elegí un nombre para la trivia.",
+    valor: estado.nombre,
+    placeholder: "Por ejemplo: Yoga nivel 1",
+    si: "Exportar",
+    error: "Escribí un nombre para la trivia.",
+    tono: "creador",
+  });
+  if (nombre === null) return;
+  await cambiarNombre(nombre);
+  const archivo = nombreDeArchivo(nombre) + ".yogatrivia";
+  descargar(armarArchivo(), archivo);
+  aviso("Trivia exportada: " + archivo + ". Buscala en tus descargas.");
+}
+$("btn-exportar").addEventListener("click", exportarTrivia);
+
+async function importarTrivia(archivo) {
+  let datos;
+  try {
+    datos = await leerArchivo(archivo);
+  } catch (err) {
+    await confirmar({
+      titulo: "No se pudo importar",
+      texto: err.message === "version-nueva"
+        ? "Esa trivia se armó con una versión más nueva de Yoga Trivia."
+        : "Ese archivo no es una trivia exportada desde Yoga Trivia, o está dañado.",
+      si: "Entendido", no: null, tono: "creador",
+    });
+    return;
+  }
+  if (!datos.fotos.length) { aviso("Esa trivia no tiene fotos."); return; }
+  pedirPersistencia();
+  const cual = datos.nombre ? "«" + datos.nombre + "»" : "la trivia";
+
+  let modo = "reemplazar";
+  if (estado.fotos.length) {
+    modo = await elegir({
+      titulo: "Importar " + (datos.nombre ? "«" + datos.nombre + "»" : "trivia"),
+      texto: "El archivo trae " + plural(datos.fotos.length, "foto", "fotos") + " y ya tenés una trivia con " +
+             plural(estado.fotos.length, "foto", "fotos") + ". Si la reemplazás, se borran de este navegador las fotos " +
+             "actuales con sus respuestas (si querés conservarlas, exportá la actual antes).",
+      tono: "creador",
+      opciones: [
+        { valor: null, texto: "Cancelar" },
+        { valor: "reemplazar", texto: "Reemplazar la trivia actual", estilo: "secondary peligro" },
+        { valor: "sumar", texto: "Sumar estas fotos a la actual", estilo: "primary" },
+      ],
+    });
+    if (!modo) return;
+  }
+
+  if (modo === "reemplazar") {
+    await operar("fotos", "readwrite", s => s.clear()).catch(() => {});
+    urls.forEach(u => URL.revokeObjectURL(u));
+    urls.clear();
+    let orden = 1;
+    const nuevas = datos.fotos.map(f => ({ id: nuevoId(), orden: orden++, ...f }));
+    await guardarFotos(nuevas);
+    estado.fotos = nuevas;
+    await cambiarNombre(datos.nombre);
+    estado.trivia = datos.terminada && nuevas.some(f => f.lista && !f.excluida) ? "lista" : "borrador";
+    await guardarEstadoTrivia();
+    estado.indice = 0;
+    aviso("Se importó " + cual + ": " + plural(nuevas.length, "foto", "fotos") + ".");
+  } else {
+    const ya = new Set(estado.fotos.map(f => f.nombre + "|" + f.tamano));
+    let orden = estado.fotos.reduce((m, f) => Math.max(m, f.orden), 0) + 1;
+    const nuevas = [];
+    for (const f of datos.fotos) {
+      const firma = f.nombre + "|" + f.tamano;
+      if (ya.has(firma)) continue;
+      ya.add(firma);
+      nuevas.push({ id: nuevoId(), orden: orden++, ...f });
+    }
+    const repetidas = datos.fotos.length - nuevas.length;
+    if (!nuevas.length) { aviso("Todas esas fotos ya estaban en tu trivia."); return; }
+    await guardarFotos(nuevas);
+    estado.indice = estado.fotos.length;
+    estado.fotos.push(...nuevas);
+    if (!estado.nombre && datos.nombre) await cambiarNombre(datos.nombre);
+    marcarBorrador();
+    aviso((nuevas.length === 1 ? "Se sumó 1 foto" : "Se sumaron " + nuevas.length + " fotos") +
+          (repetidas ? " (" + (repetidas === 1 ? "1 ya estaba" : repetidas + " ya estaban") + ")." : "."));
+  }
+  estado.pantalla = "editor";
+  seleccion.clear();
+  if (estado.vista === "creador") renderCreador(); else renderInicio();
+}
+
+document.querySelectorAll("[data-importar]").forEach(b => b.addEventListener("click", () => $("in-trivia").click()));
+$("in-trivia").addEventListener("change", e => {
+  const archivo = e.target.files[0];
+  e.target.value = "";
+  if (archivo) importarTrivia(archivo);
+});
+
+// ================= Panel de juego =================
+const juego = { fotos: [], bolsa: [], actual: null, pendientes: [], nPregunta: 0 };
+const jImg = $("j-foto");
+
+function iniciarJuego() {
+  juego.fotos = estado.fotos.filter(f => f.lista && !f.excluida && contar(f) > 0);
+  juego.bolsa = [];
+  juego.actual = null;
+  juego.pendientes = [];
+  $("j-otra-postura").textContent = "Mostrar postura al azar";
+  $("j-otra-pregunta").hidden = true;
+  $("j-etiqueta").textContent = "Cómo se juega";
+  const p = $("j-pregunta");
+  p.className = "pregunta instruccion";
+  p.textContent = "Mostrá una postura al azar y respondé las preguntas sobre lo que se ve en la foto.";
+  mostrarAvisoJuego("Apretá el botón para ver una postura.", false);
+}
+
+function mostrarAvisoJuego(texto, esError) {
+  jImg.classList.remove("visible");
+  jImg.removeAttribute("src");
+  $("j-vacio-texto").textContent = texto;
+  $("j-vacio").classList.toggle("error", !!esError);
+  $("j-vacio").hidden = false;
+}
+
+// Baraja las fotos: no se repite ninguna hasta que salieron todas.
+function nuevaVuelta() {
+  juego.bolsa = mezclar(juego.fotos.map((_, i) => i));
+  const u = juego.bolsa.length - 1;
+  if (u > 0 && juego.bolsa[u] === juego.actual) [juego.bolsa[0], juego.bolsa[u]] = [juego.bolsa[u], juego.bolsa[0]];
+}
+
+function otraPostura() {
+  if (!juego.fotos.length) {
+    mostrarAvisoJuego("No hay fotos listas. Armá la trivia en el panel de creador.", true);
+    return;
+  }
+  if (!juego.bolsa.length) nuevaVuelta();
+  juego.actual = juego.bolsa.pop();
+  const f = juego.fotos[juego.actual];
+
+  jImg.style.transition = "none";
+  jImg.classList.remove("visible");
+  void jImg.offsetWidth;
+  jImg.style.transition = "";
+  jImg.onload = () => { $("j-vacio").hidden = true; jImg.classList.add("visible"); };
+  jImg.onerror = () => mostrarAvisoJuego("No se pudo abrir esta foto.", true);
+  jImg.alt = "Postura de yoga";
+  jImg.src = urlDe(f);
+  $("j-otra-postura").textContent = "Otra postura";
+
+  if (juego.bolsa.length) new Image().src = urlDe(juego.fotos[juego.bolsa[juego.bolsa.length - 1]]);
+
+  // Solo las preguntas que el creador respondió para esta foto, en orden al azar.
+  juego.pendientes = mezclar(PREGUNTAS.filter(p => f.respuestas[p.clave]));
+  juego.nPregunta = 0;
+  $("j-otra-pregunta").hidden = false;
+  otraPregunta();
+}
+
+function otraPregunta() {
+  if (juego.actual === null || !juego.pendientes.length) return;
+  const p = juego.pendientes.pop();
+  juego.nPregunta++;
+  $("j-etiqueta").textContent = "Pregunta " + juego.nPregunta;
+  const el = $("j-pregunta");
+  el.className = "pregunta";
+  el.replaceChildren(
+    "¿En qué ", crear("span", "concepto", p.concepto.nombre),
+    " se encuentra ", crear("b", null, p.parte.nombre), "?");
+  el.classList.remove("entra");
+  void el.offsetWidth;
+  el.classList.add("entra");
+  const quedan = juego.pendientes.length > 0;
+  const b = $("j-otra-pregunta");
+  b.disabled = !quedan;
+  b.textContent = quedan ? "Otra pregunta" : "No quedan preguntas para esta foto";
+}
+
+$("j-otra-postura").addEventListener("click", otraPostura);
+$("j-otra-pregunta").addEventListener("click", otraPregunta);
+
+// ================= Atajos de teclado =================
+document.addEventListener("keydown", e => {
+  if ($("dialogo").open || e.altKey || e.ctrlKey || e.metaKey) return;
+  if (estado.vista === "juego" && e.target === document.body && !e.repeat) {
+    if (e.code === "Space") { e.preventDefault(); otraPostura(); }
+    else if (e.key === "Enter") { e.preventDefault(); otraPregunta(); }
+  }
+  if (estado.vista === "creador" && estado.pantalla === "galeria" && e.key === "Escape") {
+    seleccion.clear(); renderTira(); mostrarEditor();
+    return;
+  }
+  if (estado.vista === "creador" && estado.pantalla !== "galeria" && estado.fotos.length &&
+      !/INPUT|TEXTAREA|SELECT/.test(e.target.tagName)) {
+    if (e.key === "ArrowLeft") { e.preventDefault(); irAFoto(estado.indice - 1); }
+    else if (e.key === "ArrowRight") { e.preventDefault(); irAFoto(estado.indice + 1); }
+    else if (e.key === "Enter" && e.target === document.body && estado.pantalla === "editor" && !e.repeat) {
+      e.preventDefault();
+      listoConFoto();
+    }
+  }
+});
+
+// ================= Arranque =================
+(async function iniciar() {
+  construirRespuestas();
+  try {
+    db = await abrirDB();
+    const fotos = await operar("fotos", "readonly", s => s.getAll());
+    estado.fotos = (fotos || []).sort((a, b) => a.orden - b.orden);
+    estado.fotos.forEach(f => { if (f.lista && contar(f) === 0) f.lista = false; });
+    estado.trivia = (await operar("meta", "readonly", s => s.get("estado"))) || "borrador";
+    estado.nombre = (await operar("meta", "readonly", s => s.get("nombre"))) || "";
+  } catch (err) {
+    db = null;
+  }
+  actualizarNombre();
+  irA("inicio");
+})();
+</script>
+</body>
+</html>
